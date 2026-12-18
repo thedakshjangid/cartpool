@@ -81,6 +81,8 @@ function view(c, id, now, summary = false) {
     deadline,
     paymentDeadline,
     participantCount: c.members.length,
+    // A count only: summaries never say who has paid.
+    confirmedCount: c.confirmed.length,
     inviteCode,
     version,
     serverNow: now,
@@ -102,7 +104,6 @@ function view(c, id, now, summary = false) {
     myItems: member.items,
     myBill,
     quoteId: c.quoteId ?? null,
-    confirmedCount: c.confirmed.length,
     canOrder: isHost && status === "locked" && settled(c),
   });
   if (isHost) {
