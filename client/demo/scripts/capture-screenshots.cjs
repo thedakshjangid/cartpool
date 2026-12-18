@@ -1,6 +1,5 @@
 const { chromium, devices } = require('playwright');
-const { execSync } = require('child_process');
-const BASE = 'http://localhost:5173', OUT = process.env.OUT || '/tmp/cartpool-demo/shots';
+const BASE = 'http://127.0.0.1:5174', OUT = process.env.OUT || '/tmp/cartpool-demo/shots';
 const snap = (p, n) => p.screenshot({ path: `${OUT}/${n}.png` });
 async function login(page, email) {
   await page.goto(BASE + '/login');
@@ -10,10 +9,9 @@ async function login(page, email) {
   await page.getByText('Open in your hostel').waitFor();
 }
 (async () => {
-  execSync(`docker exec mongo mongosh cartpool --quiet --eval 'db.carts.deleteMany({})'`);
-  const b = await chromium.launch();
-  const desk = () => b.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
-  const phone = () => b.newContext({ ...devices['iPhone 13'] });
+  const b = await chromium.launch({executablePath: process.env.CHROME || undefined});
+  const desk = () => b.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
+  const phone = () => b.newContext({ ...devices['iPhone 13'], deviceScaleFactor: 1.5 });
   const asha = await (await desk()).newPage();
   const ravi = await (await phone()).newPage();
   const sana = await (await phone()).newPage();
@@ -79,6 +77,10 @@ async function login(page, email) {
   await sana.getByRole('button', { name: 'Log in' }).click();
   await sana.getByText('This cart belongs to another hostel.').waitFor();
   await snap(sana, 'mobile-05-other-hostel-blocked');
+  await ravi.goto(BASE + '/savings');
+  await ravi.getByText('Ravi, you have saved').waitFor();
+  await ravi.waitForTimeout(1300);
+  await snap(ravi, 'mobile-06-savings');
   await b.close();
   console.log('shots done');
-})().catch((e) => { console.error('FAILED', e.message.split('\n')[0]); process.exit(1); });
+})().catch((e) => { console.error('FAILED', e.message); process.exit(1); });
