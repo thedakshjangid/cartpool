@@ -3,12 +3,13 @@
   "private": true,
   "scripts": {
     "check:fixture": "node scripts/check-fixture.cjs",
-    "setup": "npm --prefix server install && npm --prefix client install",
+    "setup": "npm --prefix server ci --include=dev && npm --prefix client ci --include=dev",
     "dev": "concurrently -k \"npm --prefix server run dev\" \"npm --prefix client run dev\"",
     "seed": "npm --prefix server run seed",
     "test": "npm run check:fixture && npm --prefix server test && npm --prefix client test",
     "lint": "npm --prefix server run lint && npm --prefix client run lint",
-    "build": "npm --prefix client run build"
+    "build": "npm --prefix client run build",
+    "demo": "npm run build && node server/local-demo.cjs"
   },
   "devDependencies": {
     "concurrently": "^9.2.1"

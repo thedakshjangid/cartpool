@@ -1,17 +1,24 @@
 # Integration checklist
 
-Record browser, commit and actual results for each run.
+**18 December 2026 — Codex integration verification.** API commit `7e871c2` and UI commit `a519d77` (later merged in PR #3 and #2). Tests ran in a combined workspace with installed locked dependencies. The browser test used Chromium with three separate contexts, a real Express/MongoDB backend, and mocks off.
 
-- [ ] Asha creates a Hostel A cart with ₹169 of items. Ravi joins and adds ₹30 noodles.
-- [ ] The ₹199 subtotal unlocks free delivery. The total is ₹208 and Ravi owes ₹34.50.
-- [ ] A Hostel B account cannot access the cart by invite or ID.
-- [ ] Late edits and stale updates fail without losing a saved change.
-- [ ] Unpaid placement fails. Confirmation retries have no extra effect.
-- [ ] All confirmed → host places order → ready for pickup.
-- [ ] Expiry with an unpaid shopper cancels the mock order after restart.
-- [ ] Fresh clone works with mocks off.
+- [x] Asha creates a Hostel A cart with ₹169 of items. Ravi joins and adds ₹30 noodles.
+- [x] The ₹199 subtotal unlocks free delivery. Total ₹208, Ravi owes ₹34.50 and saves ₹59.50.
+- [x] A Hostel B account cannot access the cart by invite or ID (browser and API).
+- [x] Late edits and stale host updates fail without losing saved changes (API tests).
+- [x] Unpaid placement fails. Confirmation retries have no extra effect (API/UI).
+- [x] Both confirmations on the same frozen quote with the same original version succeed (both HTTP 200).
+- [x] All-confirmed detail badge and notice agree for host and guest; host placement is enabled.
+- [x] All confirmed → host places order → ready for pickup (browser).
+- [x] Expiry with an unpaid shopper cancels the mock order after restart (API tests).
+- [x] Fixtures valid; 6 pricing, 14 API and 34 UI tests passed; both lint commands and production build passed.
+- [x] New root demo command built the client, started MongoDB, served the site, passed health/login/product checks, and refused a duplicate launch on port 5174 in the Linux workspace.
+- [ ] Verify the updated launcher from a fresh Windows clone on Daksh's laptop.
+- [ ] Capture and verify final submission demo video and Code0 evidence.
 
 ## Bug log
 
-| Commit | Reproduction | Expected | Observed | Fix and retest |
-|---|---|---|---|---|
+| Reproduction | Expected | Observed | Fix and retest |
+|---|---|---|---|
+| Confirm final shopper's payment | All UI messages say fully confirmed; host can place order | Guest confirmation notice said “Waiting for others” and detail badge said “Awaiting payments” | Code0 identified divergent conditions; Codex independently implemented count-derived readiness in `a519d77`. Two regression tests initially failed; after fix 34/34 UI tests and real-browser walkthrough passed. |
+| Two shoppers confirm same frozen quote simultaneously | Each can confirm once, without stale-version conflict | Original contract required re-click after simultaneous confirmation | API accepts matching quoteId with optional version; mock aligned in `a519d77`. Verified both HTTP 200 on original version 4. |
