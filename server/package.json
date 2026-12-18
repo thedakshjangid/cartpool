@@ -1,0 +1,29 @@
+{
+  "name": "cartpool-api",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "node --watch src/server.js",
+    "start": "node src/server.js",
+    "seed": "node src/seed.js",
+    "test": "jest --runInBand && node --test tests/api.test.js",
+    "lint": "eslint src tests"
+  },
+  "dependencies": {
+    "bcryptjs": "^3",
+    "dotenv": "^17",
+    "express": "^5",
+    "express-rate-limit": "^8",
+    "helmet": "^8",
+    "jsonwebtoken": "^9",
+    "mongoose": "^9",
+    "zod": "^4"
+  },
+  "devDependencies": {
+    "eslint": "^9",
+    "expect": "^30",
+    "jest": "^30",
+    "mongodb-memory-server-core": "^10",
+    "supertest": "^7"
+  }
+}
