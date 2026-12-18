@@ -42,17 +42,24 @@ export function BoardPage() {
 
   return (
     <div className="space-y-8">
-      <section className="flex flex-col gap-4 rounded-3xl bg-gradient-to-br from-brand-600 to-brand-800 p-5 text-white sm:flex-row sm:items-center sm:justify-between sm:p-7">
-        <div>
-          <p className="text-sm text-brand-100">{user?.hostel?.name}</p>
-          <h1 className="text-2xl font-bold sm:text-3xl">Hi {user?.name}, share the delivery fee</h1>
-          <p className="mt-1 max-w-xl text-brand-50">
-            Join an open cart in your hostel and pay only for your items plus a fair share of the fees.
-          </p>
+      <section className="relative overflow-hidden rounded-[2rem] bg-brand-900 p-5 text-white sm:p-8">
+        <span className="pointer-events-none absolute -right-16 -bottom-24 size-72 rounded-full bg-lime-400/20 blur-2xl" aria-hidden />
+        <div className="relative flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-lime-300">
+              <span className="size-2 rounded-full bg-lime-400" aria-hidden /> {user?.hostel?.name} · live carts
+            </p>
+            <h1 className="mt-3 max-w-xl text-2xl leading-tight font-extrabold tracking-tight sm:text-4xl">
+              Hi {user?.name}, share the delivery fee
+            </h1>
+            <p className="mt-2 hidden max-w-lg text-brand-100 sm:block">
+              Join an open cart in your hostel and pay only for your items plus a fair share of the fees.
+            </p>
+          </div>
+          <Link to="/carts/new" className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-2xl bg-lime-400 px-6 font-extrabold text-brand-950 shadow-lg hover:bg-lime-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-300">
+            Start a cart
+          </Link>
         </div>
-        <Link to="/carts/new" className="inline-flex min-h-11 items-center justify-center rounded-xl bg-white px-5 font-semibold text-brand-800 shadow hover:bg-brand-50">
-          Start a cart
-        </Link>
       </section>
 
       {joinError && <Notice title="Could not join that cart">{joinError.message}</Notice>}
@@ -63,7 +70,8 @@ export function BoardPage() {
         <Spinner label="Loading carts" />
       ) : (
         <>
-          <BoardSection title="Open in your hostel" empty="No other open carts right now. Start one and share the link.">
+          <BoardSection title="Open in your hostel" eyebrow="Nearby carts" rail
+            empty="No other open carts right now. Start one and share the link.">
             {openHere.map((c) => (
               <CartCard key={c.id} cart={c} isMember={false} onJoin={join} joining={joiningId === c.id} />
             ))}
@@ -82,16 +90,19 @@ export function BoardPage() {
   );
 }
 
-function BoardSection({ title, empty, children }) {
+function BoardSection({ title, eyebrow, empty, rail = false, children }) {
   const items = Array.isArray(children) ? children.filter(Boolean) : children;
   const isEmpty = Array.isArray(items) && items.length === 0;
   return (
     <section aria-label={title}>
-      <h2 className="mb-3 text-lg font-semibold text-slate-900">{title}</h2>
+      {eyebrow && <p className="text-xs font-bold tracking-widest text-brand-600 uppercase">{eyebrow}</p>}
+      <h2 className="mb-3 text-xl font-extrabold tracking-tight text-slate-900">{title}</h2>
       {isEmpty ? (
-        <p className="rounded-2xl border border-dashed border-slate-300 p-6 text-center text-slate-500">{empty}</p>
+        <p className="rounded-3xl border border-dashed border-brand-200 bg-white/60 p-6 text-center text-slate-500">{empty}</p>
       ) : (
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{items}</ul>
+        <ul className={rail
+          ? 'no-scrollbar -mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-3'
+          : 'grid gap-4 sm:grid-cols-2 lg:grid-cols-3'}>{items}</ul>
       )}
     </section>
   );

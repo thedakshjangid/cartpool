@@ -3,21 +3,22 @@ import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import { fieldErrors } from '../api/errors';
 import { Button, Card, Field, Notice } from '../components/ui';
-import { DemoRibbon } from '../components/Layout';
+import { DemoRibbon, LogoMark } from '../components/Layout';
 import { USE_MOCKS } from '../config';
 import { safeReturnPath } from '../lib/returnPath';
 
 function AuthShell({ title, subtitle, children }) {
   return (
-    <div className="min-h-dvh bg-gradient-to-b from-brand-50 to-slate-50">
+    <div className="min-h-dvh bg-brand-900">
       <DemoRibbon />
-      <div className="mx-auto flex max-w-md flex-col px-4 py-10">
-        <div className="mb-6 text-center">
-          <p className="text-3xl" aria-hidden>🛒</p>
-          <h1 className="mt-2 text-2xl font-bold text-slate-900">{title}</h1>
-          <p className="mt-1 text-slate-600">{subtitle}</p>
+      <div className="relative mx-auto flex max-w-md flex-col px-4 py-10">
+        <span className="pointer-events-none absolute top-0 -right-20 size-64 rounded-full bg-lime-400/15 blur-2xl" aria-hidden />
+        <div className="relative mb-6 text-center text-white">
+          <LogoMark className="mx-auto size-14" />
+          <h1 className="mt-3 text-2xl font-extrabold tracking-tight">{title}</h1>
+          <p className="mt-1 text-brand-100">{subtitle}</p>
         </div>
-        <Card>{children}</Card>
+        <Card className="relative">{children}</Card>
       </div>
     </div>
   );

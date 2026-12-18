@@ -70,28 +70,30 @@ export function CartPage() {
 
   return (
     <div className="space-y-5">
-      <Link to="/" className="text-sm font-medium text-brand-700">← Hostel board</Link>
-
-      <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-bold sm:text-3xl">{cart.title}</h1>
-            <StatusBadge status={cart.status} label={paymentsComplete ? 'All payments confirmed' : undefined} />
+      <header className="relative overflow-hidden rounded-[2rem] bg-brand-900 p-5 text-white sm:p-6">
+        <span className="pointer-events-none absolute -top-16 -right-10 size-48 rounded-full bg-lime-400/15" aria-hidden />
+        <Link to="/" className="relative text-sm font-semibold text-lime-300 hover:underline">← Hostel board</Link>
+        <div className="relative mt-3 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{cart.title}</h1>
+              <StatusBadge status={cart.status} label={paymentsComplete ? 'All payments confirmed' : undefined} />
+            </div>
+            <p className="mt-1 text-brand-100">
+              {cart.isHost ? 'You are hosting' : `Hosted by ${cart.hostName}`} · Pickup at {cart.pickup} · {cart.participantCount} {cart.participantCount === 1 ? 'member' : 'members'}
+            </p>
           </div>
-          <p className="text-slate-600">
-            {cart.isHost ? 'You are hosting' : `Hosted by ${cart.hostName}`} · Pickup at {cart.pickup} · {cart.participantCount} {cart.participantCount === 1 ? 'member' : 'members'}
-          </p>
+          {open && (
+            <p className="flex items-center gap-2 self-start rounded-2xl bg-lime-400 px-4 py-2 text-sm font-semibold text-brand-950 sm:self-auto">
+              Closes in <Countdown deadline={cart.deadline} serverNow={cart.serverNow} receivedAt={cart.receivedAt} label="Time left to add items" className="text-lg" />
+            </p>
+          )}
+          {awaitingPayment && cart.paymentDeadline && (
+            <p className="flex items-center gap-2 self-start rounded-2xl bg-white px-4 py-2 text-sm font-semibold text-brand-950 sm:self-auto">
+              Payments close in <Countdown deadline={cart.paymentDeadline} serverNow={cart.serverNow} receivedAt={cart.receivedAt} label="Time left to confirm" className="text-lg" />
+            </p>
+          )}
         </div>
-        {open && (
-          <p className="text-sm text-slate-600">
-            Closes in <Countdown deadline={cart.deadline} serverNow={cart.serverNow} receivedAt={cart.receivedAt} label="Time left to add items" className="text-lg text-slate-900" />
-          </p>
-        )}
-        {awaitingPayment && cart.paymentDeadline && (
-          <p className="text-sm text-slate-600">
-            Payments close in <Countdown deadline={cart.paymentDeadline} serverNow={cart.serverNow} receivedAt={cart.receivedAt} label="Time left to confirm" className="text-lg text-slate-900" />
-          </p>
-        )}
       </header>
 
       {location.state?.created && open && (
@@ -111,11 +113,11 @@ export function CartPage() {
 
       <StatusBanner cart={cart} paymentsComplete={paymentsComplete} />
 
-      <div className="grid gap-5 lg:grid-cols-[1fr_360px]">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="space-y-5">
           <Card>
             <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-lg font-semibold">{open ? 'Add your items' : 'Your items'}</h2>
+              <h2 className="text-xl font-extrabold tracking-tight">{open ? 'Add your items' : 'Your items'}</h2>
               {editor.saving && <span className="text-xs text-slate-500" role="status">Saving…</span>}
             </div>
             {open ? (
@@ -140,7 +142,7 @@ export function CartPage() {
 
           {cart.isHost && (
             <Card>
-              <h2 className="mb-3 text-lg font-semibold">Host tools</h2>
+              <h2 className="mb-3 text-lg font-extrabold">Host tools</h2>
               <div className="grid gap-5 sm:grid-cols-2">
                 <div>
                   <h3 className="mb-1 text-sm font-semibold text-slate-700">Shopping list</h3>
@@ -158,14 +160,14 @@ export function CartPage() {
 
           {open && (
             <Card>
-              <h2 className="mb-2 text-lg font-semibold">Invite people from your hostel</h2>
+              <h2 className="mb-2 text-lg font-extrabold">Invite people from your hostel</h2>
               <InviteBox code={cart.inviteCode} />
             </Card>
           )}
         </div>
 
-        <aside className="space-y-4 lg:sticky lg:top-20 lg:self-start">
-          <Card>
+        <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">
+          <Card id="bill" className="scroll-mt-24">
             <BillPanel cart={cart} />
             <div className="mt-4 space-y-2">
               {locked && owes && !cart.myBill.confirmed && (
@@ -212,19 +214,20 @@ export function CartPage() {
         </aside>
       </div>
 
-      {/* Mobile sticky total */}
-      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-slate-200 bg-white/95 px-4 py-3 backdrop-blur lg:hidden">
-        <div className="mx-auto flex max-w-6xl items-center justify-between">
-          <div>
-            <p className="text-xs text-slate-500">{open ? 'Estimated total' : 'Your total'}</p>
-            <p className="text-lg font-bold"><Money paise={cart.myBill?.duePaise ?? 0} /></p>
-          </div>
+      {/* Mobile sticky bill */}
+      <div className="fixed inset-x-0 bottom-0 z-20 px-3 pb-3 lg:hidden">
+        <a href="#bill" className="mx-auto flex max-w-6xl items-center justify-between gap-3 rounded-2xl bg-brand-800 px-4 py-3 text-white shadow-2xl ring-1 ring-black/10">
+          <span>
+            <span className="block text-xs text-brand-100">{open ? 'Estimated total' : 'Your total'}</span>
+            <span className="block text-lg font-extrabold"><Money paise={cart.myBill?.duePaise ?? 0} /></span>
+          </span>
           {cart.myBill?.savedPaise > 0 && (
-            <p className="rounded-lg bg-emerald-50 px-2 py-1 text-sm font-semibold text-emerald-800">
+            <span className="rounded-xl bg-lime-400 px-2.5 py-1 text-sm font-bold text-brand-950">
               Saving <Money paise={cart.myBill.savedPaise} />
-            </p>
+            </span>
           )}
-        </div>
+          <span className="text-sm font-bold text-lime-300">View bill</span>
+        </a>
       </div>
     </div>
   );
