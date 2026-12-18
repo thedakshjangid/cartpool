@@ -40,7 +40,7 @@ describe('usePolling', () => {
     }, { timeout: 2000, interval: 1 });
     // While the failure was showing, the last good cart stayed on screen.
     expect(seen.filter(([, code]) => code === 'NETWORK_ERROR').every(([v]) => v === 1)).toBe(true);
-    expect(fetcher).toHaveBeenCalledTimes(3);
+    expect(fetcher.mock.calls.length).toBeGreaterThanOrEqual(3); // polling continues after recovery
     expect(result.current.error).toBeNull();
   });
 });

@@ -9,7 +9,7 @@ cd client
 npm ci
 npm run dev        # real API: Vite proxies /api to http://localhost:5000 (start server/ first)
 npm run dev:mock   # in-browser mock API, no server or MongoDB needed
-npm test           # Vitest, 27 tests
+npm test           # Vitest, 30 tests
 npm run lint
 npm run build
 ```
@@ -38,7 +38,7 @@ The UI never computes bills. Every amount shown comes from the server cart view 
 - `src/hooks/usePolling.test.jsx` older poll ignored after a newer mutation, 401 stops polling, recovery after a network error
 - `src/components/FeeProgress.test.jsx` progress bar below, at and above ₹199
 - `src/pages/fixture.test.jsx` renders the shared `docs/fixtures` (Ravi's locked cart) without mocks: frozen bill, ₹34.50 confirm, no item or host controls
-- `src/pages/flows.test.jsx` against the mock API: inline login error, invite link preserved through login, other-hostel invite, 401 recovery, Ravi's ₹34.50 / ₹59.50 bill, rapid clicks, lock → blocked placement → confirm → order → pickup, unpaid expiry cancellation, stale-version conflict, edit after lock
+- `src/pages/flows.test.jsx` against the mock API: inline login error, invite link preserved through login, other-hostel invite, 401 recovery, Ravi's ₹34.50 / ₹59.50 bill, rapid clicks, lock → blocked placement → confirm → order → pickup, unpaid expiry, host cancel and empty-at-deadline messages (`cancelReason`), stale-version conflict, edit after lock
 
 ## Screenshots
 
@@ -51,3 +51,7 @@ Taken against the real API (feature/api 0657b5b) with mocks off.
 | Host, locked and unpaid | Ready for pickup (phone) | Hostel B blocked |
 |---|---|---|
 | ![](screenshots/04-asha-locked-host.png) | ![](screenshots/05-ravi-ready-mobile.png) | ![](screenshots/07-sana-blocked.png) |
+
+| Host cancelled (phone) | Unpaid at payment deadline (phone) | Finished carts with reasons |
+|---|---|---|
+| ![](screenshots/08-ravi-host-cancelled.png) | ![](screenshots/09-ravi-unpaid-cancelled.png) | ![](screenshots/10-asha-board-finished.png) |

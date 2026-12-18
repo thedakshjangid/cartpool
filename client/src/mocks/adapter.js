@@ -119,6 +119,7 @@ function summary(cart, user) {
     inviteCode: cart.inviteCode,
     version: cart.version,
     serverNow: iso(now()),
+    ...(cart.status === 'cancelled' && cart.cancelReason ? { cancelReason: cart.cancelReason } : {}),
   };
 }
 
@@ -137,7 +138,6 @@ function cartView(cart, user) {
     myItems: me.items.map((i) => ({ ...i })),
     myBill: { ...(live.bills[user.id] || { itemsPaise: 0, feePaise: 0, duePaise: 0, soloPaise: 0, savedPaise: 0 }), confirmed: me.confirmed },
   };
-  // cancelReason stays internal: it is not in the v1.1 contract (proposed in issue #1).
   if (cart.hostId === user.id) {
     const list = new Map();
     for (const p of cart.participants) {
