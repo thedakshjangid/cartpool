@@ -1,0 +1,38 @@
+{
+  "data": {
+    "id": "cart1",
+    "title": "Evening snacks",
+    "pickup": "Hostel A reception",
+    "hostName": "Asha",
+    "isHost": false,
+    "inviteCode": "demoA12345",
+    "status": "locked",
+    "version": 5,
+    "quoteId": "q1",
+    "serverNow": "2026-12-19T12:30:00Z",
+    "deadline": "2026-12-19T12:30:00Z",
+    "paymentDeadline": "2026-12-19T12:45:00Z",
+    "activeCount": 2,
+    "confirmedCount": 0,
+    "canOrder": false,
+    "subtotalPaise": 19900,
+    "feesPaise": 900,
+    "remainingPaise": 0,
+    "myItems": [
+      {
+        "productId": "noodles",
+        "name": "Noodles",
+        "qty": 1,
+        "pricePaise": 3000
+      }
+    ],
+    "myBill": {
+      "itemsPaise": 3000,
+      "feePaise": 450,
+      "duePaise": 3450,
+      "soloPaise": 9400,
+      "savedPaise": 5950,
+      "confirmed": false
+    }
+  }
+}
