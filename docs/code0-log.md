@@ -18,6 +18,15 @@ Record genuine sessions only. Do not attribute Claude or Codex changes to Code0.
 
 **Evidence:** Daksh shared VS Code screenshots of Code0's chat, approved plan and task outcome. Original local transcript/screenshot export still needs to be attached to the assessment evidence.
 
-## Remaining Code0 activities
+## 18 December 2026 — Fee splitting and rounding review
 
-Run additional genuine sessions on the local clone and record the actual prompts, findings, approvals or changes, and verification results. Suggested next tasks: paise-level fee allocation and simultaneous updates, followed by a real test or improvement if needed. Do not claim completion until the real session evidence is available.
+**Prompt summary** — Inspect server/src/pricing.js and its tests for ₹9 split seven ways, exactly ₹199, empty baskets and leftover paise. Recommend regression tests without editing files.
+
+**Code0 findings** — Code0 read the committed files on GitHub because the local branch lacked the server. Four shoppers owe ₹1.29 in fees and three owe ₹1.28. The first four sorted active IDs get the extra paise. Empty baskets pay no fees. At ₹199 only the ₹9 handling fee remains. The existing loop checks 200 deterministic inputs.
+
+**Decision** — Keep the pricing algorithm. Accept the suggestions to check full bills, empty carts, shuffled input and different remainders.
+
+**Verification** — Codex matched the pricing source and tests to PR #7 at c1a9ed4, reran all six Jest pricing tests and independently checked seven additional cases with Node assertions. All passed. These covered the complete empty-host bill, two empty members, the full ₹169 + ₹30 quote including zero remaining, and reordered groups of 6, 7, 8 and 11 shoppers with ₹40 each. The extra checks were run separately and do not increase the committed test count.
+
+**Evidence** — The project owner supplied a VS Code screenshot of the Code0 review privately. No production code changed.
+
