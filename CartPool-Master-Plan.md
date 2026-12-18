@@ -1,8 +1,8 @@
 # CartPool | Frigga MERN assessment
 
-**Single project plan · v1.1 · 18–21 December 2026 · All times IST**  
+**Single project plan · v1.2 · 18–21 December 2026 · All times IST**  
 Target submission **Monday 3 PM** · Deadline **Monday 5 PM**  
-Save this file at the repository root. It replaces both earlier drafts. All implementation and tests below are planned work.
+Save this file at the repository root. It replaces both earlier drafts. The implementation is integrated. Actual validation results and remaining evidence are tracked in docs/testing.md and docs/code0-log.md.
 
 ## 1. What we are building
 
@@ -119,9 +119,9 @@ Use unique immutable product slugs in the API, e.g. `noodles` and `grocery-pack`
 | GET /carts/invite/:code, POST /carts/invite/:code/join | Matching hostel only. Preview summary, then idempotent join |
 | GET /carts/:id | Participant view below |
 | PUT /carts/:id/items/:productId | Only an absolute integer qty 0–10. Zero removes the line. No cart version |
-| POST /carts/:id/leave, /lock, /confirm, /order, /ready, /cancel | Each suffix follows /carts/:id. Send version. Confirm also sends quoteId |
+| POST /carts/:id/leave, /lock, /confirm, /order, /ready, /cancel | Each suffix follows /carts/:id. Send version except for confirm, which requires quoteId and accepts an optional version. |
 
-Use the same summary for both lists and invite preview. participantCount counts current members including the host and people with empty baskets. activeCount counts only shoppers with items. Guests get counts without other shoppers’ purchases. paymentDeadline is an ISO timestamp after lock and null before lock, including carts cancelled before locking. Only show a payment countdown while locked and awaiting payments.
+Use the same summary for both lists and invite preview. participantCount counts current members including the host and people with empty baskets. activeCount counts only shoppers with items. Guests get counts without other shoppers’ purchases. paymentDeadline is an ISO timestamp after lock and null before lock, including carts cancelled before locking. Only show a payment countdown while locked and awaiting payments. Cancelled carts may expose cancelReason: host, empty, or unpaid; legacy carts can omit it.
 
 **Example response for Ravi after locking.** Use the same data in UI fixtures and API assertions. For open carts use null quoteId and paymentDeadline, false canOrder and estimated bill values. Hosts also receive shoppingList with productId, name and qty, plus payments with userId, name, duePaise and confirmed. Other users receive neither host field.
 
@@ -146,8 +146,8 @@ Use the same summary for both lists and invite preview. participantCount counts 
 
 - Status values are open, locked, ordered, ready and cancelled. Ready means pickup. Every successful change increments version. Poll every four seconds, ignore older versions, use serverNow for the countdown and back off on network errors.
 - PUT items accepts `{"qty":2}`. Atomically set only the authenticated member’s product line with membership, open status and unexpired deadline in the write predicate. Use an atomic update pipeline or equivalent to avoid duplicate lines. Never replace the cart from an older read. Different shoppers can both succeed without a version conflict. Serialize edits per product on the client. The last accepted absolute quantity wins for the same shopper and product.
-- Join atomically checks capacity, hostel and open deadline. All POST actions in the last table row require version. Lock freezes amounts from the exact version read. If an edit wins, recompute from fresh data before locking. If lock wins, reject the late edit. Automatic expiry uses the same conditional write and retries from a fresh read on conflict.
-- On STALE_VERSION refresh and show the updated state before retrying. For confirmation, bind quoteId to the frozen bill. Repeat confirmation for the same shopper and quote is idempotent even if the version has advanced. Never confirm a different quote silently. Placement requires all active users confirmed.
+- Join atomically checks capacity, hostel and open deadline. All POST actions in the last table row except confirm require version. Lock freezes amounts from the exact version read. If an edit wins, recompute from fresh data before locking. If lock wins, reject the late edit. Automatic expiry uses the same conditional write and retries from a fresh read on conflict.
+- On STALE_VERSION refresh and show the updated state before retrying. For confirmation, bind quoteId to the frozen bill. Individual confirmations on the same unexpired locked quote may succeed even if another shopper advances the version. Repeat confirmation for the same shopper and quote is idempotent while the recorded confirmation remains valid (including after placement); new confirmations require an unexpired locked quote. Never confirm a different quote silently. Placement requires all active users confirmed. For the detail badge and payment message, derive readiness from locked status, activeCount > 0 and confirmedCount equal to activeCount; canOrder remains host-only. Do not change the underlying locked status until placement.
 
 ### Error codes
 
@@ -161,6 +161,7 @@ Use `{"error":{"code":"CART_LOCKED","message":"This cart is locked.","details":[
 | 404 | CART_NOT_FOUND, PRODUCT_NOT_FOUND, INVITE_NOT_FOUND | Offer board or catalogue |
 | 409 | EMAIL_TAKEN, CART_FULL, CART_LOCKED, CART_EMPTY, INVALID_STATE, HOST_CANNOT_LEAVE | Show reason and refresh relevant view |
 | 409 | STALE_VERSION, QUOTE_MISMATCH, PAYMENT_EXPIRED, UNSETTLED_PARTICIPANTS | Reload the current bill and show the outstanding action |
+| 429 | RATE_LIMITED | Ask the user to retry later |
 | 500 | INTERNAL_ERROR | Offer retry after checking state |
 
 ## 6. Quality and submission checklist
