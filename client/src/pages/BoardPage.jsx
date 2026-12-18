@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../api';
 import { useAuth } from '../auth/AuthContext';
 import { CartCard } from '../components/CartCard';
+import { HowItWorks, SavingsTeaser, ShelfPreview, StartCartTile } from '../components/BoardExtras';
 import { Notice, Spinner } from '../components/ui';
 import { usePolling } from '../hooks/usePolling';
 
@@ -71,14 +72,25 @@ export function BoardPage() {
       ) : (
         <>
           <BoardSection title="Open in your hostel" eyebrow="Nearby carts" rail
-            empty="No other open carts right now. Start one and share the link.">
+            empty="No other open carts right now. Start one and share the link."
+            trailing={<StartCartTile />}
+            aside={openHere.length > 0 && (
+              <p className="text-sm font-semibold text-brand-700">
+                {openHere.length} open · {openHere.reduce((n, c) => n + (c.activeCount || 0), 0)} shopping now
+              </p>
+            )}>
             {openHere.map((c) => (
               <CartCard key={c.id} cart={c} isMember={false} onJoin={join} joining={joiningId === c.id} />
             ))}
           </BoardSection>
+          <div className="flex flex-col gap-4 lg:flex-row">
+            <SavingsTeaser />
+            <HowItWorks />
+          </div>
           <BoardSection title="My carts" empty="Carts you host or join appear here.">
             {myActive.map((c) => <CartCard key={c.id} cart={c} isMember />)}
           </BoardSection>
+          <ShelfPreview />
           {myPast.length > 0 && (
             <BoardSection title="Finished">
               {myPast.map((c) => <CartCard key={c.id} cart={c} isMember />)}
@@ -90,19 +102,26 @@ export function BoardPage() {
   );
 }
 
-function BoardSection({ title, eyebrow, empty, rail = false, children }) {
+function BoardSection({ title, eyebrow, empty, rail = false, trailing = null, aside = null, children }) {
   const items = Array.isArray(children) ? children.filter(Boolean) : children;
   const isEmpty = Array.isArray(items) && items.length === 0;
   return (
     <section aria-label={title}>
       {eyebrow && <p className="text-xs font-bold tracking-widest text-brand-600 uppercase">{eyebrow}</p>}
-      <h2 className="mb-3 text-xl font-extrabold tracking-tight text-slate-900">{title}</h2>
-      {isEmpty ? (
+      <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
+        <h2 className="text-xl font-extrabold tracking-tight text-slate-900">{title}</h2>
+        {aside}
+      </div>
+      {isEmpty && !trailing ? (
         <p className="rounded-3xl border border-dashed border-brand-200 bg-white/60 p-6 text-center text-slate-500">{empty}</p>
       ) : (
         <ul className={rail
           ? 'no-scrollbar -mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-3'
-          : 'grid gap-4 sm:grid-cols-2 lg:grid-cols-3'}>{items}</ul>
+          : 'grid gap-4 sm:grid-cols-2 lg:grid-cols-3'}>
+          {isEmpty && <li className="flex w-[15rem] shrink-0 items-center rounded-3xl bg-white/60 p-5 text-sm text-slate-500 sm:w-auto">{empty}</li>}
+          {items}
+          {trailing}
+        </ul>
       )}
     </section>
   );

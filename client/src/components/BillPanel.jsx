@@ -21,7 +21,7 @@ export function BillPanel({ cart }) {
         <Row label={`Your share of fees (${cart.activeCount || 0} ${cart.activeCount === 1 ? 'shopper' : 'shoppers'})`} value={bill.feePaise} />
         <div className="flex justify-between border-t border-dashed border-slate-300 pt-3 text-lg font-extrabold">
           <dt>You pay</dt>
-          <dd><Money paise={bill.duePaise} /></dd>
+          <dd key={bill.duePaise} className="animate-pop"><Money paise={bill.duePaise} /></dd>
         </div>
         {bill.itemsPaise > 0 && (
           <>

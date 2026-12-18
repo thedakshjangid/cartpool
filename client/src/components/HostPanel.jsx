@@ -1,3 +1,4 @@
+import { Avatar } from './Avatar';
 import { Money } from './Money';
 
 export function ShoppingList({ items = [] }) {
@@ -20,7 +21,10 @@ export function PaymentList({ payments = [] }) {
     <ul className="divide-y divide-slate-100 text-sm">
       {payments.map((p) => (
         <li key={p.userId} className="flex items-center justify-between gap-2 py-1.5">
-          <span>{p.name}</span>
+          <span className="flex items-center gap-2">
+            <Avatar name={p.name} src={p.avatarUrl} size="xs" decorative />
+            {p.name}
+          </span>
           <span className="flex items-center gap-2">
             <Money paise={p.duePaise} />
             {p.confirmed ? (

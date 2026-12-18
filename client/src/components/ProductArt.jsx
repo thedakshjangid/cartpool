@@ -1,3 +1,11 @@
+// Licensed product photos live in src/assets/products/<product id>.(webp|jpg|png),
+// with their source and licence recorded in src/assets/products/CREDITS.md.
+// Any product without a photo falls back to the original illustration below.
+const PHOTOS = Object.fromEntries(
+  Object.entries(import.meta.glob('../assets/products/*.{webp,jpg,jpeg,png}', { eager: true, import: 'default' }))
+    .map(([path, url]) => [path.split('/').pop().replace(/\.[^.]+$/, ''), url]),
+);
+
 // Original flat illustrations drawn for CartPool (no third-party images or licences needed).
 // Keyed by product id with a category fallback, so new catalogue items still get artwork.
 
@@ -103,6 +111,14 @@ const FALLBACK = (
 );
 
 export function ProductArt({ product, className = '' }) {
+  const photo = PHOTOS[product.id];
+  if (photo) {
+    return (
+      <div className={`aspect-square overflow-hidden rounded-2xl bg-white ${className}`}>
+        <img src={photo} alt="" loading="lazy" className="size-full object-cover" />
+      </div>
+    );
+  }
   return (
     <div
       className={`grid aspect-square place-items-center rounded-2xl ${className}`}

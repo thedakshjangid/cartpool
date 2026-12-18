@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { AvatarStack } from './Avatar';
 import { Button, StatusBadge } from './ui';
 import { Countdown } from './Countdown';
 import { FeeProgress } from './FeeProgress';
@@ -15,16 +16,13 @@ function ClockIcon() {
   );
 }
 
-function Shoppers({ count, dark }) {
-  const dots = Math.min(count, 4);
+// Host face plus neutral "+N" for the other members: guests never see other names.
+function Shoppers({ cart }) {
+  const others = Math.max(0, (cart.participantCount || 1) - 1);
   return (
     <span className="flex items-center gap-2">
-      <span className="flex -space-x-1.5" aria-hidden>
-        {Array.from({ length: Math.max(dots, 1) }, (_, i) => (
-          <span key={i} className={`size-5 rounded-full ring-2 ${dark ? 'ring-brand-800' : 'ring-white'} ${dots === 0 ? 'bg-white/20' : ['bg-lime-400', 'bg-amber-300', 'bg-sky-300', 'bg-rose-300'][i]}`} />
-        ))}
-      </span>
-      <span className="font-bold">{count}</span>
+      <AvatarStack people={[{ name: cart.hostName, avatarUrl: cart.hostAvatarUrl }]} extra={others} ring="ring-brand-800" />
+      <span className="font-bold">{cart.activeCount}</span>
     </span>
   );
 }
@@ -47,7 +45,7 @@ function JoinCard({ cart, onJoin, joining }) {
       <dl className="grid grid-cols-2 gap-3 rounded-2xl bg-white/8 p-3 text-sm ring-1 ring-white/10">
         <div>
           <dt className="text-brand-100">Shoppers</dt>
-          <dd className="mt-0.5"><Shoppers count={cart.activeCount} dark /></dd>
+          <dd className="mt-0.5"><Shoppers cart={cart} /></dd>
         </div>
         <div>
           <dt className="text-brand-100">To free delivery</dt>

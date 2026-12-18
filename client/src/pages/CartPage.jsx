@@ -8,6 +8,7 @@ import { Countdown } from '../components/Countdown';
 import { PaymentList, ShoppingList } from '../components/HostPanel';
 import { InviteBox } from '../components/InviteBox';
 import { Money } from '../components/Money';
+import { AvatarStack } from '../components/Avatar';
 import { Button, Card, Notice, Spinner, StatusBadge } from '../components/ui';
 import { useItemEditor } from '../hooks/useItemEditor';
 import { usePolling } from '../hooks/usePolling';
@@ -79,7 +80,8 @@ export function CartPage() {
               <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{cart.title}</h1>
               <StatusBadge status={cart.status} label={paymentsComplete ? 'All payments confirmed' : undefined} />
             </div>
-            <p className="mt-1 text-brand-100">
+            <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-brand-100">
+              <AvatarStack people={[{ name: cart.hostName, avatarUrl: cart.hostAvatarUrl }]} extra={Math.max(0, cart.participantCount - 1)} size="sm" ring="ring-brand-900" />
               {cart.isHost ? 'You are hosting' : `Hosted by ${cart.hostName}`} · Pickup at {cart.pickup} · {cart.participantCount} {cart.participantCount === 1 ? 'member' : 'members'}
             </p>
           </div>
@@ -219,7 +221,7 @@ export function CartPage() {
         <a href="#bill" className="mx-auto flex max-w-6xl items-center justify-between gap-3 rounded-2xl bg-brand-800 px-4 py-3 text-white shadow-2xl ring-1 ring-black/10">
           <span>
             <span className="block text-xs text-brand-100">{open ? 'Estimated total' : 'Your total'}</span>
-            <span className="block text-lg font-extrabold"><Money paise={cart.myBill?.duePaise ?? 0} /></span>
+            <span key={cart.myBill?.duePaise ?? 0} className="block animate-pop text-lg font-extrabold"><Money paise={cart.myBill?.duePaise ?? 0} /></span>
           </span>
           {cart.myBill?.savedPaise > 0 && (
             <span className="rounded-xl bg-lime-400 px-2.5 py-1 text-sm font-bold text-brand-950">

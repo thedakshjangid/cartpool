@@ -286,6 +286,28 @@ const routes = [
     return cartView(cart, user);
   }],
 
+  // Proposed on issue #8: lifetime savings for the caller only, from each frozen quote.
+  ['GET', /^\/me\/savings$/, (c) => {
+    const user = authUser(c);
+    const done = state.carts
+      .filter((cart) => cart.status === 'ready' && cart.frozen?.bills[user.id]?.itemsPaise > 0)
+      .map((cart) => {
+        const b = cart.frozen.bills[user.id];
+        return { cartId: cart.id, title: cart.title, completedAt: cart.readyAt || cart.createdAt,
+          itemsPaise: b.itemsPaise, feePaise: b.feePaise, savedPaise: b.savedPaise, soloFeesPaise: b.soloPaise - b.itemsPaise };
+      })
+      .sort((a, b) => Date.parse(b.completedAt) - Date.parse(a.completedAt));
+    const sum = (k) => done.reduce((t, r) => t + r[k], 0);
+    return {
+      totalSavedPaise: sum('savedPaise'),
+      completedOrders: done.length,
+      sharedFeesPaise: sum('feePaise'),
+      soloFeesPaise: sum('soloFeesPaise'),
+      itemsPaise: sum('itemsPaise'),
+      recent: done.slice(0, 10).map((r) => ({ cartId: r.cartId, title: r.title, completedAt: r.completedAt, itemsPaise: r.itemsPaise, feePaise: r.feePaise, savedPaise: r.savedPaise })),
+    };
+  }],
+
   ['POST', /^\/carts\/([^/]+)\/(leave|lock|confirm|order|ready|cancel)$/, (c, body, [id, action]) => {
     const user = authUser(c);
     const cart = memberCart(id, user);
@@ -332,6 +354,7 @@ const routes = [
         requireHost(cart, user);
         if (cart.status !== 'ordered') fail(409, 'INVALID_STATE', 'Not ordered.');
         cart.status = 'ready';
+        cart.readyAt = iso(now());
         break;
       case 'cancel':
         requireHost(cart, user);
