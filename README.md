@@ -231,6 +231,7 @@ Manual end-to-end checks with two and three browser contexts and mocks off are r
 - **Single shop and fee table.** One fictional platform with fixed rules and a small catalogue.
 - **Local demo only.** Not deployed. The one-command demo listens on loopback, so a phone on the same Wi-Fi can't join. The JWT is kept in `localStorage` and lasts 8 hours, which is fine for a demo but would move to an httpOnly cookie in production.
 - **Small scale.** Up to 20 participants per cart, no pagination on the board.
+- **Dev-only audit warnings.** `npm audit` in `server/` reports 18 moderate issues in `glob` and `minimatch` inside Jest 30, which pins those versions. They only run against our own test files, and `npm audit --omit=dev` reports 0. `client/` reports 0.
 
 ## Code0 usage
 
