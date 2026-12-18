@@ -23,7 +23,7 @@
     "eslint": "^9",
     "expect": "^30",
     "jest": "^30",
-    "mongodb-memory-server-core": "^10",
+    "mongodb-memory-server-core": "^12.1.0",
     "supertest": "^7"
   }
 }
