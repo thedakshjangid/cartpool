@@ -30,3 +30,18 @@ Record genuine sessions only. Do not attribute Claude or Codex changes to Code0.
 
 **Evidence** — The project owner supplied a VS Code screenshot of the Code0 review privately. No production code changed.
 
+## 18 December 2026 — Concurrent confirmations and the payment deadline
+
+**Prompt summary** — Review simultaneous confirmations, duplicate clicks, and expiry during confirmation on GitHub main. Inspect the implementation and coverage, and suggest tests without editing files.
+
+**Code0 review** — The atomic update matches the locked cart, quote, member, payment window and absence of an earlier confirmation. Adding the shopper to a set prevents duplicates. The optional version allows independent shoppers to confirm the same quote concurrently. Code0 identified a gap between checking the application clock and completing the database write. It recommended controlling the order of expiry, confirmation and host placement in tests.
+
+**Decision** — Document the existing cutoff for the simulated checkout. A new confirmation must pass the application clock check before the deadline. A write can finish later if expiry has not already cancelled the cart. A strict commit-time cutoff would require further work before real checkout.
+
+**Independent verification** — Codex ran the PR's 15 API tests and three additional local checks using a controlled clock and a pause before executing the final MongoDB confirmation query. All 18 passed with MongoDB 7.0.24 and the workspace test runner (mongodb-memory-server-core 10.4.3). This run did not validate the dependency upgrade in PR #7.
+
+- Expiry won first. The late write failed with PAYMENT_EXPIRED and the saved cart was cancelled with no confirmations.
+- The final confirmation passed the time check one millisecond before the deadline. The query ran one millisecond after the deadline before any expiry write. Both confirmations persisted and the host could order.
+- Placement before the final confirmation failed with UNSETTLED_PARTICIPANTS. After confirmation and refresh, placement succeeded.
+
+**Outcome and evidence** — Code0 reviewed the code. Codex performed the additional checks outside the committed suite. No production code changed. The project owner supplied the VS Code review screenshot privately.
