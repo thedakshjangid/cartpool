@@ -46,6 +46,11 @@ describe('server-clock countdown', () => {
 });
 
 describe('cancelExplanation', () => {
+  it('uses the server cancelReason when present', () => {
+    expect(cancelExplanation({ cancelReason: 'host', paymentDeadline: 'x' })).toBe('The host cancelled this cart. Nobody was charged.');
+    expect(cancelExplanation({ cancelReason: 'empty', paymentDeadline: null })).toMatch(/no items/);
+    expect(cancelExplanation({ cancelReason: 'unpaid', paymentDeadline: 'x' })).toMatch(/payment window closed before everyone confirmed/);
+  });
   it('explains a cancellation before checkout', () => {
     expect(cancelExplanation({ paymentDeadline: null })).toMatch(/before checkout/);
   });

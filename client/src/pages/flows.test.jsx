@@ -115,8 +115,27 @@ describe('server-driven states and errors', () => {
     loginAs('user-ravi');
     renderApp('/carts/cart1');
     expect(await screen.findByText('Cart cancelled')).toBeInTheDocument();
-    expect(screen.getByText(/nobody was charged/i)).toBeInTheDocument();
+    expect(screen.getByText(/payment window closed before everyone confirmed/)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Simulate payment/ })).not.toBeInTheDocument();
+  });
+
+  it('tells members when the host cancelled, and lists the reason on the board', async () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    loginAs('user-asha');
+    renderApp('/carts/cart1');
+    await userEvent.click(await screen.findByRole('button', { name: 'Cancel cart' }));
+    expect(await screen.findByText('The host cancelled this cart. Nobody was charged.')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('link', { name: '← Hostel board' }));
+    expect(await screen.findByText('Cancelled by host')).toBeInTheDocument();
+    vi.restoreAllMocks();
+  });
+
+  it('closes an empty cart at its deadline and says so', async () => {
+    mockState().carts[0].participants[0].items = [];
+    advanceMockClock(16 * 60000);
+    loginAs('user-asha');
+    renderApp('/carts/cart1');
+    expect(await screen.findByText(/reached its deadline with no items/)).toBeInTheDocument();
   });
 
   it('shows a stale-version conflict and refreshes the cart', async () => {

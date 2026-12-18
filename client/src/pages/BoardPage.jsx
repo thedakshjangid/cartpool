@@ -21,7 +21,8 @@ export function BoardPage() {
   const [joinError, setJoinError] = useState(null);
 
   const mineIds = new Set((data?.mine || []).map((c) => c.id));
-  const openHere = (data?.hostel || []).filter((c) => c.status === 'open');
+  // Carts I already host or joined live under My carts, so the hostel list shows only ones I can join.
+  const openHere = (data?.hostel || []).filter((c) => c.status === 'open' && !mineIds.has(c.id));
   const myActive = (data?.mine || []).filter((c) => !['ready', 'cancelled'].includes(c.status));
   const myPast = (data?.mine || []).filter((c) => ['ready', 'cancelled'].includes(c.status));
 
@@ -62,9 +63,9 @@ export function BoardPage() {
         <Spinner label="Loading carts" />
       ) : (
         <>
-          <BoardSection title="Open in your hostel" empty="No open carts right now. Start one and share the link.">
+          <BoardSection title="Open in your hostel" empty="No other open carts right now. Start one and share the link.">
             {openHere.map((c) => (
-              <CartCard key={c.id} cart={c} isMember={mineIds.has(c.id)} onJoin={join} joining={joiningId === c.id} />
+              <CartCard key={c.id} cart={c} isMember={false} onJoin={join} joining={joiningId === c.id} />
             ))}
           </BoardSection>
           <BoardSection title="My carts" empty="Carts you host or join appear here.">

@@ -8,8 +8,14 @@ export const STATUS_LABEL = {
 
 export const FINAL_STATUSES = new Set(['ready', 'cancelled']);
 
-// The v1.1 contract has no cancellation reason field, so we infer the most
-// likely reason from the fields we do have.
+export const CANCEL_SHORT = {
+  host: 'Cancelled by host',
+  empty: 'Closed with no items',
+  unpaid: 'Not everyone paid in time',
+};
+
+// Uses the optional cancelReason (host | empty | unpaid, feature/api 3aeab81).
+// Older carts without it get neutral wording that does not guess who cancelled.
 export function cancelExplanation(cart) {
   if (cart.cancelReason === 'unpaid') return 'The payment window closed before everyone confirmed, so the simulated order was cancelled. Nobody was charged.';
   if (cart.cancelReason === 'empty') return 'The cart reached its deadline with no items, so it was closed.';

@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { Button, StatusBadge } from './ui';
 import { Countdown } from './Countdown';
 import { Money } from './Money';
+import { CANCEL_SHORT } from '../lib/cartStatus';
 
 export function CartCard({ cart, isMember, onJoin, joining }) {
   const timed = cart.status === 'open' ? cart.deadline : cart.status === 'locked' ? cart.paymentDeadline : null;
@@ -16,6 +17,10 @@ export function CartCard({ cart, isMember, onJoin, joining }) {
         </div>
         <StatusBadge status={cart.status} />
       </div>
+      {cart.status === 'cancelled' && CANCEL_SHORT[cart.cancelReason] && (
+        <p className="-mt-1 text-sm text-slate-500">{CANCEL_SHORT[cart.cancelReason]}</p>
+      )}
+      {!['ready', 'cancelled'].includes(cart.status) && (
       <dl className="grid grid-cols-3 gap-2 text-sm">
         <div>
           <dt className="text-slate-500">Shoppers</dt>
@@ -32,6 +37,7 @@ export function CartCard({ cart, isMember, onJoin, joining }) {
           </dd>
         </div>
       </dl>
+      )}
       {isMember ? (
         <Link to={`/carts/${cart.id}`} className="inline-flex min-h-11 items-center justify-center rounded-xl bg-white px-4 text-sm font-semibold text-slate-800 ring-1 ring-slate-300 hover:bg-slate-50">
           Open cart
