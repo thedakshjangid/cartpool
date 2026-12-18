@@ -6,8 +6,9 @@
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
     "seed": "node src/seed.js",
-    "test": "jest --runInBand && node --test tests/api.test.js",
-    "lint": "eslint src tests"
+    "test": "jest --runInBand && node --test tests/api.test.js tests/instamart.api.test.js",
+    "lint": "eslint src tests",
+    "instamart:demo": "node instamart-demo.cjs"
   },
   "dependencies": {
     "bcryptjs": "^3",
