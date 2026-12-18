@@ -58,13 +58,28 @@ export function toApiError(error) {
   return new ApiError({ status: response.status, code, message, details: body?.details });
 }
 
-// Map VALIDATION_ERROR details to { field: message } when the server provides
-// them as [{ path|field, message }].
+// What each form field accepts, in plain words. The API validates with Zod and
+// returns its raw wording (e.g. "Too small: expected string to have >=8
+// characters"), so the UI shows these messages for any field it recognises.
+// Rules mirror server/src/app.js.
+export const FIELD_MESSAGES = {
+  name: 'Enter your name (up to 60 characters).',
+  email: 'Enter a valid email address, like name@example.test.',
+  password: 'Use 8 to 72 characters.',
+  hostelCode: 'Use demo hostel code A or B.',
+  title: 'Use 3 to 60 characters.',
+  pickup: 'Enter a pickup point (up to 60 characters).',
+  durationMinutes: 'Choose between 5 and 60 minutes.',
+  qty: 'Choose a quantity from 0 to 10.',
+};
+
+// Map VALIDATION_ERROR details to { field: message }. The server sends them as
+// [{ path: ['password'], message }]; older shapes use a string path or field.
 export function fieldErrors(error) {
   const out = {};
   for (const d of error?.details || []) {
     const key = Array.isArray(d.path) ? d.path.join('.') : d.path || d.field;
-    if (key && !out[key]) out[key] = d.message;
+    if (key && !out[key]) out[key] = FIELD_MESSAGES[key] || d.message || friendlyMessage('VALIDATION_ERROR');
   }
   return out;
 }
