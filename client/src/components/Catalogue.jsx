@@ -15,7 +15,9 @@ export function QuantityStepper({ name, qty, onChange, disabled, saving }) {
           onClick={() => onChange(qty - 1)} disabled={disabled} aria-label={`Remove one ${name}`}>−</button>
       )}
       <span className={empty ? 'sr-only' : `text-center font-bold tabular-nums ${saving ? 'opacity-60' : ''}`}
-        aria-live="polite" data-testid={`qty-${name}`}>{qty}</span>
+        aria-live="polite" data-testid={`qty-${name}`}>
+        <span key={qty} className={empty ? '' : 'inline-block animate-pop'}>{qty}</span>
+      </span>
       <button type="button"
         className={empty
           ? 'min-h-10 flex-1 rounded-xl text-sm font-extrabold tracking-wide text-brand-700 hover:bg-brand-50 disabled:text-slate-400'
@@ -32,6 +34,12 @@ const ALL = 'All';
 export function Catalogue({ products, myItems, pending, onChange, editable }) {
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState(ALL);
+  // Last item added, to replay a small bump on its card.
+  const [flash, setFlash] = useState({ id: null, n: 0 });
+  const change = (product, next, current) => {
+    if (next > current) setFlash((f) => ({ id: product.id, n: f.n + 1 }));
+    onChange(product.id, next);
+  };
   const qtyOf = (id) => pending[id] ?? myItems.find((i) => i.productId === id)?.qty ?? 0;
 
   const categories = useMemo(() => [ALL, ...new Set(products.map((p) => p.category))], [products]);
@@ -76,7 +84,14 @@ export function Catalogue({ products, myItems, pending, onChange, editable }) {
               <li key={p.id}
                 className={`flex flex-col rounded-2xl bg-white p-2.5 ring-1 transition ${qty > 0 ? 'ring-2 ring-brand-500' : 'ring-slate-200 hover:shadow-md'}`}>
                 <div className="relative">
-                  <ProductArt product={p} />
+                  <div key={flash.id === p.id ? flash.n : 0} className={flash.id === p.id ? 'animate-bump' : ''}>
+                    <ProductArt product={p} />
+                  </div>
+                  {flash.id === p.id && (
+                    <span key={`f${flash.n}`} className="animate-float-up pointer-events-none absolute bottom-2 left-1/2 rounded-full bg-brand-800 px-2 py-0.5 text-xs font-bold text-lime-300" aria-hidden>
+                      +<Money paise={p.pricePaise} />
+                    </span>
+                  )}
                   {qty > 0 && (
                     <span className="absolute top-2 left-2 rounded-full bg-brand-800 px-2 py-0.5 text-xs font-bold text-lime-300">In cart</span>
                   )}
@@ -87,7 +102,7 @@ export function Catalogue({ products, myItems, pending, onChange, editable }) {
                   <p className="mt-1 mb-2 font-bold text-slate-900"><Money paise={p.pricePaise} /></p>
                   <div className="mt-auto">
                     {editable ? (
-                      <QuantityStepper name={p.name} qty={qty} saving={p.id in pending} onChange={(n) => onChange(p.id, n)} />
+                      <QuantityStepper name={p.name} qty={qty} saving={p.id in pending} onChange={(n) => change(p, n, qty)} />
                     ) : (
                       qty > 0 && <span className="text-sm font-semibold">× {qty}</span>
                     )}

@@ -1,4 +1,5 @@
-import { Link, Outlet } from 'react-router-dom';
+import { Link, NavLink, Outlet } from 'react-router-dom';
+import { Avatar } from './Avatar';
 import { useAuth } from '../auth/AuthContext';
 import { USE_MOCKS } from '../config';
 import { useOnline } from '../hooks/useOnline';
@@ -46,10 +47,12 @@ export function Layout() {
           </Link>
           {user && (
             <div className="flex items-center gap-2 text-sm">
+              <NavLink to="/savings"
+                className={({ isActive }) => `rounded-lg px-3 py-1.5 font-semibold ${isActive ? 'bg-lime-400 text-brand-950' : 'text-lime-300 hover:bg-white/10'}`}>
+                Savings
+              </NavLink>
               <span className="hidden items-center gap-2 sm:flex">
-                <span className="grid size-8 place-items-center rounded-full bg-lime-400 font-bold text-brand-900" aria-hidden>
-                  {user.name?.[0]}
-                </span>
+                <Avatar name={user.name} src={user.avatarUrl} ring="ring-lime-400" decorative />
                 <span className="font-medium">{user.name}</span>
               </span>
               <button type="button" onClick={logout}
