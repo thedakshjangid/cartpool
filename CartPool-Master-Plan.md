@@ -114,14 +114,14 @@ Use unique immutable product slugs in the API, e.g. `noodles` and `grocery-pack`
 | GET /health | Health state |
 | POST /auth/register, POST /auth/login, GET /auth/me | Register with name, email, password, hostelCode. Login with email and password. Auth writes return token and user. Me returns user |
 | GET /products | Array of id, name, category, unit, pricePaise |
-| GET /carts?scope=hostel or scope=mine | Summary array with id, title, pickup, hostName, isHost, status, deadline, paymentDeadline, participantCount, activeCount, remainingPaise, inviteCode, version and serverNow |
+| GET /carts?scope=hostel or scope=mine | Summary array with id, title, pickup, hostName, isHost, status, deadline, paymentDeadline, participantCount, activeCount, confirmedCount, remainingPaise, inviteCode, version and serverNow |
 | POST /carts | title, pickup, durationMinutes. Server derives hostel and host |
 | GET /carts/invite/:code, POST /carts/invite/:code/join | Matching hostel only. Preview summary, then idempotent join |
 | GET /carts/:id | Participant view below |
 | PUT /carts/:id/items/:productId | Only an absolute integer qty 0–10. Zero removes the line. No cart version |
 | POST /carts/:id/leave, /lock, /confirm, /order, /ready, /cancel | Each suffix follows /carts/:id. Send version except for confirm, which requires quoteId and accepts an optional version. |
 
-Use the same summary for both lists and invite preview. participantCount counts current members including the host and people with empty baskets. activeCount counts only shoppers with items. Guests get counts without other shoppers’ purchases. paymentDeadline is an ISO timestamp after lock and null before lock, including carts cancelled before locking. Only show a payment countdown while locked and awaiting payments. Cancelled carts may expose cancelReason: host, empty, or unpaid; legacy carts can omit it.
+Use the same summary for both lists and invite preview. participantCount counts current members including the host and people with empty baskets. activeCount counts only shoppers with items. confirmedCount counts recorded mock confirmations without naming who paid, so a board card can show “All payments confirmed”. Guests get counts without other shoppers’ purchases. paymentDeadline is an ISO timestamp after lock and null before lock, including carts cancelled before locking. Only show a payment countdown while locked and awaiting payments. Cancelled carts may expose cancelReason: host, empty, or unpaid; legacy carts can omit it.
 
 **Example response for Ravi after locking.** Use the same data in UI fixtures and API assertions. For open carts use null quoteId and paymentDeadline, false canOrder and estimated bill values. Hosts also receive shoppingList with productId, name and qty, plus payments with userId, name, duePaise and confirmed. Other users receive neither host field.
 
