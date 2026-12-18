@@ -206,3 +206,45 @@ test("legacy cancelled carts show only a reason that was recorded", async () => 
   await Cart.updateOne({ id: c.id }, { $set: { expired: true } });
   expect((await ok(a, path())).cancelReason).toBe("unpaid");
 });
+test("two people and a double click confirm the same frozen quote once each", async () => {
+  const locked = await action(a, "lock", await pair());
+  await Promise.all([a, b, b].map((token) => action(token, "confirm", locked)));
+  const final = await ok(a, path());
+  expect(final).toMatchObject({
+    confirmedCount: 2,
+    canOrder: true,
+    version: locked.version + 2,
+  });
+  expect(final.payments.every((p) => p.confirmed)).toBe(true);
+  for (const verb of ["order", "cancel"])
+    await fails("STALE_VERSION", 409, a, path("/" + verb), {
+      version: locked.version,
+    });
+});
+test("a matching quote cannot reopen a cancelled or expired payment", async () => {
+  const locked = await action(a, "lock", await pair());
+  await action(a, "cancel", locked);
+  await fails("INVALID_STATE", 409, b, path("/confirm"), {
+    quoteId: locked.quoteId,
+    version: locked.version,
+  });
+});
+test("expired confirmation is refused even with a valid quote", async () => {
+  const locked = await action(a, "lock", await pair());
+  now += 900000;
+  await fails("PAYMENT_EXPIRED", 409, b, path("/confirm"), {
+    quoteId: locked.quoteId,
+    version: locked.version,
+  });
+});
+test("quote alone works for shoppers, never for an empty guest or another hostel", async () => {
+  await ok(b, join(), {});
+  const locked = await action(a, "lock", await item(a, "noodles"));
+  const payload = { quoteId: locked.quoteId };
+  await fails("INVALID_STATE", 409, b, path("/confirm"), payload);
+  await fails("NOT_SAME_HOSTEL", 403, outside, path("/confirm"), payload);
+  await fails("VALIDATION_ERROR", 400, a, path("/confirm"), {
+    version: locked.version,
+  });
+  expect((await ok(a, path("/confirm"), payload)).canOrder).toBe(true);
+});

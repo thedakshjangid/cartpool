@@ -248,31 +248,53 @@ function createApp(secret, clock = () => new Date()) {
       check(false, "STALE_VERSION");
     },
   );
+  // The quote fixes each shopper's amount. Other confirmations change the
+  // cart version, but cannot change this amount or invalidate the quote.
+  api.post("/carts/:id/confirm", async ({ body, user, cart }, res) => {
+    const { quoteId } = z
+      .strictObject({
+        quoteId: z.string().min(1),
+        version: z.int().nonnegative().optional(),
+      })
+      .parse(body);
+    function alreadyPaid(current) {
+      check(!current.expired, "PAYMENT_EXPIRED");
+      check(current.quoteId === quoteId, "QUOTE_MISMATCH");
+      return current.confirmed.includes(user.id);
+    }
+    if (alreadyPaid(cart)) return send(res, view(cart, user.id, clock()));
+    check(cart.status === "locked", "INVALID_STATE");
+    check(
+      cart.quote.bills.some((b) => b.id === user.id && b.duePaise > 0),
+      "INVALID_STATE",
+    );
+    const result = await Cart.findOneAndUpdate(
+      {
+        id: cart.id,
+        status: "locked",
+        quoteId,
+        "members.id": user.id,
+        confirmed: { $ne: user.id },
+        paymentDeadline: { $gt: clock() },
+      },
+      { $addToSet: { confirmed: user.id }, $inc: { version: 1 } },
+      { returnDocument: "after" },
+    ).lean();
+    if (result) return send(res, view(result, user.id, clock()));
+    // A duplicate click, cancellation or expiry may have won the race.
+    const latest = await sync({ id: cart.id }, user);
+    check(alreadyPaid(latest), "INVALID_STATE");
+    send(res, view(latest, user.id, clock()));
+  });
   api.post("/carts/:id/:action", async ({ params, body, user, cart }, res) => {
     const { action } = params;
     const input = z
-      .strictObject({
-        version: z.int().nonnegative(),
-        ...(action === "confirm" ? { quoteId: z.string().min(1) } : {}),
-      })
+      .strictObject({ version: z.int().nonnegative() })
       .parse(body);
-    const now = clock(),
-      patch = transition(cart, user.id, action, input, now);
-    const guard =
-      cart.status === "open"
-        ? { deadline: { $gt: now } }
-        : action === "confirm"
-          ? { paymentDeadline: { $gt: now } }
-          : {};
-    let result = patch ? await update(cart, patch, guard) : cart;
-    if (!result && action === "confirm") {
-      const current = await sync({ id: cart.id }, user);
-      if (
-        current.quoteId === input.quoteId &&
-        current.confirmed.includes(user.id)
-      )
-        result = current;
-    }
+    const now = clock();
+    const patch = transition(cart, user.id, action, input, now);
+    const guard = cart.status === "open" ? { deadline: { $gt: now } } : {};
+    const result = await update(cart, patch, guard);
     check(result, "STALE_VERSION");
     send(
       res,
