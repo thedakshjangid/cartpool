@@ -227,6 +227,7 @@ Manual end-to-end checks with two and three browser contexts and mocks off are r
 - **Hostel membership is self-declared.** Hostel codes A and B are public labels chosen at registration, not verified residency.
 - **All-or-nothing payment.** If one shopper doesn't confirm in time the whole order is cancelled. A “drop and re-quote” flow would need fresh consent from everyone and is left out.
 - **Polling, not real time.** Updates can take up to 4 seconds. WebSockets were a stretch goal.
+- **Confirmation cutoff.** The server samples the time before the database write. A request checked before the cutoff may finish after it if expiry has not already cancelled the cart.
 - **Lazy deadlines.** State advances when someone reads or writes a cart, so an abandoned cart shows as expired only once it's next accessed. That's correct for every user-visible view but means no background notifications.
 - **Single shop and fee table.** One fictional platform with fixed rules and a small catalogue.
 - **Local demo only.** Not deployed. The one-command demo listens on loopback, so a phone on the same Wi-Fi can't join. The JWT is kept in `localStorage` and lasts 8 hours, which is fine for a demo but would move to an httpOnly cookie in production.
@@ -235,15 +236,13 @@ Manual end-to-end checks with two and three browser contexts and mocks off are r
 
 ## Code0 usage
 
-> **TODO (author): fill in from your own Code0 sessions before submitting.** Record only sessions you actually ran in VS Code with the Code0 extension. Don't credit Code0 for changes Claude Code or Codex made. Add a screenshot of each session to `docs/code0/` and link it. Delete this note when done.
-
 ### Activity 1 — Diagnosing contradictory payment messages
 
 - **Prompt** — After both shoppers confirmed, why did the banner say everyone had confirmed while the card and badge still showed pending payments? Inspect the frontend and recommend regression tests without editing files.
 - **Code0’s finding** — The banner checked group readiness, the payment notice checked only the current shopper, and the badge used the cart status alone.
 - **Decision** — Keep the cart locked until placement. Derive display readiness from a positive active shopper count and matching confirmation count. Only the host can place an order, so the host’s permission flag cannot determine the guest message.
 - **Verification and outcome** — Codex reproduced two failing regression tests, implemented [a519d77](https://github.com/thedakshjangid/cartpool/commit/a519d772964ccb366b2668b66b7852e01ac2e0a5), and verified 34 UI tests at that revision plus a two-shopper browser walkthrough. Code0 contributed the diagnosis and test plan. The separate local implementation attempt remains unverified.
-- **Evidence** — [Session log with the original prompt](docs/code0-log.md). The VS Code screenshot is pending.
+- **Evidence** — [Session log with the original prompt](docs/code0-log.md). The VS Code screenshots were shared privately.
 
 ### Activity 2 — Reviewing fee allocation
 
@@ -253,20 +252,17 @@ Manual end-to-end checks with two and three browser contexts and mocks off are r
 - **Verification** — Codex ran the six pricing tests and seven additional one-off checks. All passed.
 - **Evidence** — [Review and verification log](docs/code0-log.md#18-december-2026--fee-splitting-and-rounding-review). Screenshot retained privately.
 
-### Activity 3: _title_
+### Activity 3 — Concurrent confirmations and payment expiry
 
-- **Prompt:**
-- **Code0's suggestion:**
-- **Decision:**
-- **Verification:**
-- **Outcome:**
-- **Evidence:**
-
-<!-- Optional: copy the block above for Activity 4 and 5. Suggested topics: reviewing the paise split in server/src/pricing.js, the lock and confirm rules in server/src/cart.js, a concurrent payment test, stale responses in client/src/hooks/usePolling.js. -->
+- **Prompt** — Review simultaneous confirmations, duplicate clicks and expiry during a payment.
+- **Code0’s finding** — The atomic update prevents duplicate confirmations. A request can pass the deadline check before its write finishes.
+- **Decision** — Document the simulated checkout's timing rule and verify competing writes. No production code changed.
+- **Verification** — Codex ran 15 existing API tests and three local checks covering expiry first, confirmation first and early host placement. All passed.
+- **Evidence** — [Detailed review and test environment](docs/code0-log.md#18-december-2026--concurrent-confirmations-and-the-payment-deadline). Screenshot retained privately.
 
 ## How other AI tools were used
 
-The project owner set the scope, made every product and contract decision, reviewed and merged each PR, and ran the manual checks. Coding agents worked in separate directories against a shared written contract, with handoffs on [issue #1](https://github.com/thedakshjangid/cartpool/issues/1).
+The project owner set the scope, coordinated the work and ran manual checks. Coding agents worked in separate directories against a shared written contract, with handoffs on [issue #1](https://github.com/thedakshjangid/cartpool/issues/1).
 
 | Tool | Area | What it did |
 |---|---|---|
