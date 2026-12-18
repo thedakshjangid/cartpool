@@ -34,6 +34,7 @@ const Cart = model(
     inviteCode: { type: String, unique: true },
     status: { type: String, default: "open" },
     deadline: Date,
+    completedAt: Date,
     paymentDeadline: { type: Date, default: null },
     rules: Object,
     version: { type: Number, default: 0 },

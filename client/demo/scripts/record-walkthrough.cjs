@@ -1,9 +1,8 @@
 // Records the two-user walkthrough against the real API (mocks off).
 const { chromium } = require('playwright');
-const { execSync } = require('child_process');
-const BASE = 'http://localhost:5173';
+const BASE = 'http://127.0.0.1:5174';
 const OUT = process.env.OUT || '/tmp/cartpool-demo/video';
-const SLOW = 1.85;
+const SLOW = 1.42;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms * SLOW));
 const t0 = Date.now();
 const log = (m) => console.log(`${((Date.now() - t0) / 1000).toFixed(1)}s ${m}`);
@@ -27,7 +26,7 @@ async function press(locator, pause = 700) {
   await locator.evaluate((el) => { el.style.outline = '3px solid #f59e0b'; el.style.outlineOffset = '2px'; });
   await wait(pause);
   await locator.click();
-  await locator.evaluate((el) => { el.style.outline = ''; }).catch(() => {});
+  await locator.evaluate((el) => { el.style.outline = ''; }, undefined, { timeout: 150 }).catch(() => {});
 }
 async function login(page, email, who) {
   await page.goto(BASE + '/login');
@@ -39,8 +38,7 @@ async function login(page, email, who) {
 }
 
 (async () => {
-  execSync(`docker exec mongo mongosh cartpool --quiet --eval 'db.carts.deleteMany({})'`);
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({executablePath: process.env.CHROME || undefined});
   const [aCtx, rCtx] = await Promise.all([
     browser.newContext({ viewport: { width: 1280, height: 800 }, recordVideo: { dir: OUT + '/asha', size: { width: 1280, height: 800 } } }),
     browser.newContext({ viewport: { width: 390, height: 800 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, recordVideo: { dir: OUT + '/ravi', size: { width: 390, height: 800 } } }),
@@ -120,9 +118,13 @@ async function login(page, email, who) {
   await ravi.evaluate(() => window.scrollTo(0, 0));
   await caption(ravi, 'Ravi is told where to collect. Saved ₹59.50');
   log('done');
-  await wait(4500);
+  await wait(2500);
+  await ravi.goto(BASE + '/savings');
+  await ravi.getByText('Ravi, you have saved').waitFor();
+  await caption(asha, 'Ravi can revisit his savings and order history');
+  await wait(4200);
   await Promise.all([aCtx.close(), rCtx.close()]);
   await browser.close();
   console.log('asha video', await asha.video().path());
   console.log('ravi video', await ravi.video().path());
-})().catch((e) => { console.error('FAILED', e.message.split('\n')[0]); process.exit(1); });
+})().catch((e) => { console.error('FAILED', e.message); process.exit(1); });

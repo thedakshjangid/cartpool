@@ -49,7 +49,7 @@ function transition(c, userId, action, input, now) {
       return { status: "ordered" };
     case "ready":
       requireState("ordered");
-      return { status: "ready" };
+      return { status: "ready", completedAt: now };
     case "cancel":
       check(["open", "locked"].includes(c.status), "INVALID_STATE");
       return { status: "cancelled", confirmed: [], cancelReason: "host" };

@@ -56,7 +56,7 @@ export function SavingsPage() {
       <dl className="grid gap-3 sm:grid-cols-3">
         <Stat label="Total saved" value={<Money paise={data.totalSavedPaise} />} tone="lime" />
         <Stat label="Completed orders" value={data.completedOrders} />
-        <Stat label="Delivery fees you shared" value={<Money paise={paidFees} />} />
+        <Stat label="Your share of fees" value={<Money paise={paidFees} />} />
       </dl>
 
       {data.completedOrders > 0 && (

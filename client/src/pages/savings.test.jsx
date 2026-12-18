@@ -34,7 +34,7 @@ describe('savings dashboard', () => {
     expect(await screen.findByText('Evening snacks')).toBeInTheDocument();
     expect(screen.getByText('Total saved').nextSibling).toHaveTextContent('₹59.50');
     expect(screen.getByText('Completed orders').nextSibling).toHaveTextContent('1');
-    expect(screen.getByText('Delivery fees you shared').nextSibling).toHaveTextContent('₹4.50');
+    expect(screen.getByText('Your share of fees').nextSibling).toHaveTextContent('₹4.50');
   });
 
   it('explains when the savings service is not live yet', async () => {
