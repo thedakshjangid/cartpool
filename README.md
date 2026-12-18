@@ -213,7 +213,7 @@ npm run build   # production client build
 | Suite | Count | What it covers |
 |---|---:|---|
 | Fixture check | 1 script | The shared API example adds up: ₹199 subtotal, ₹9 fees, ₹34.50 + ₹173.50 = ₹208, summary matches cart view |
-| Pricing (Jest) | 6 | Fee tier boundaries at ₹0, ₹99 and ₹199; leftover paise across 7 shoppers; host with no items owes ₹0; 200 random carts where bills always sum to the total and nobody saves a negative amount |
+| Pricing (Jest) | 6 | Fee tier boundaries at ₹0, ₹99 and ₹199; leftover paise across 7 shoppers; host with no items owes ₹0; 200 deterministic carts where bills always sum to the total and nobody saves a negative amount |
 | API (Node test runner + Supertest, real MongoDB in memory) | 15 | Auth and hostel privacy, permissions, simultaneous additions, lock race, both deadlines across a restart, partial payment expiry, double-click and simultaneous confirmation, cancellation reasons, summary counts |
 | UI (Vitest + RTL) | 40 | Money and server-clock helpers, polling ignores stale responses and stops on 401, fee bar, fixture rendering, full login → join → lock → confirm → order → pickup flow, form error messages |
 
@@ -245,14 +245,13 @@ Manual end-to-end checks with two and three browser contexts and mocks off are r
 - **Verification and outcome** — Codex reproduced two failing regression tests, implemented [a519d77](https://github.com/thedakshjangid/cartpool/commit/a519d772964ccb366b2668b66b7852e01ac2e0a5), and verified 34 UI tests at that revision plus a two-shopper browser walkthrough. Code0 contributed the diagnosis and test plan. The separate local implementation attempt remains unverified.
 - **Evidence** — [Session log with the original prompt](docs/code0-log.md). The VS Code screenshot is pending.
 
-### Activity 2: _title_
+### Activity 2 — Reviewing fee allocation
 
-- **Prompt:**
-- **Code0's suggestion:**
-- **Decision:**
-- **Verification:**
-- **Outcome:**
-- **Evidence:**
+- **Prompt** — Check seven-way rounding, empty baskets and the ₹199 free-delivery threshold.
+- **Code0's suggestion** — Verify full bills and test shuffled member IDs and different remainders.
+- **Decision and outcome** — Keep the existing algorithm. Four shares of ₹1.29 and three of ₹1.28 total exactly ₹9.
+- **Verification** — Codex ran the six pricing tests and seven additional one-off checks. All passed.
+- **Evidence** — [Review and verification log](docs/code0-log.md#18-december-2026--fee-splitting-and-rounding-review). Screenshot retained privately.
 
 ### Activity 3: _title_
 
