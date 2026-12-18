@@ -9,7 +9,7 @@ function check(ok, code, status = 409) {
 const settled = (c) => !!c.quote && c.quote.activeCount === c.confirmed.length;
 function lock(c, at) {
   const quote = price(c);
-  if (!quote.activeCount) return { status: "cancelled" };
+  if (!quote.activeCount) return { status: "cancelled", cancelReason: "empty" };
   return {
     status: "locked",
     quote,
@@ -21,7 +21,12 @@ function lock(c, at) {
 function expiry(c, now) {
   if (c.status === "open" && c.deadline <= now) return lock(c, c.deadline);
   if (c.status === "locked" && c.paymentDeadline <= now && !settled(c))
-    return { status: "cancelled", confirmed: [], expired: true };
+    return {
+      status: "cancelled",
+      confirmed: [],
+      expired: true,
+      cancelReason: "unpaid",
+    };
 }
 function transition(c, userId, action, input, now) {
   const host = c.hostId === userId;
@@ -59,7 +64,7 @@ function transition(c, userId, action, input, now) {
       return { status: "ready" };
     case "cancel":
       check(["open", "locked"].includes(c.status), "INVALID_STATE");
-      return { status: "cancelled", confirmed: [] };
+      return { status: "cancelled", confirmed: [], cancelReason: "host" };
     default:
       check(false, "INVALID_STATE");
   }
@@ -93,6 +98,11 @@ function view(c, id, now, summary = false) {
     serverNow: now,
     ...amounts,
   };
+  if (status === "cancelled") {
+    // Earlier carts only recorded payment expiry. Never guess who cancelled.
+    if (c.cancelReason) result.cancelReason = c.cancelReason;
+    else if (c.expired) result.cancelReason = "unpaid";
+  }
   if (summary) return result;
   const member = c.members.find((m) => m.id === id);
   const myBill = {

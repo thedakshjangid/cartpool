@@ -19,3 +19,15 @@ Use grocery-pack and noodles for the two-person demo. Get actual IDs and tokens 
 Run npm run lint and npm test from server/. Jest runs pricing checks. Node's test runner runs Supertest against temporary MongoDB to avoid a Jest VM and MongoDB driver handshake incompatibility. The first test run downloads a MongoDB binary. No local .env is needed for tests. The database is discarded when the tests finish.
 
 The hostel codes are self-selected. Payments, fulfilment and products are simulated. Server state advances on access. This build targets a small local demonstration.
+
+## Cancellation reasons
+
+Cancelled cart views, list summaries and invite previews may include `cancelReason`. The server records it when the cart closes. Leave the field absent for other states or older records without a known cause.
+
+| Value | Suggested display |
+| --- | --- |
+| `host` | The host cancelled this cart. |
+| `empty` | The timer ended with no items in the cart. |
+| `unpaid` | The payment window closed before everyone confirmed. |
+
+For an unknown cause, show “This cart was cancelled.” Cancellation voids all mock confirmations. No money moves.
