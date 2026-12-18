@@ -10,7 +10,7 @@ export function StartCartTile() {
   return (
     <li className="flex w-[15rem] shrink-0 snap-start sm:w-auto">
       <Link to="/carts/new"
-        className="flex w-full flex-col justify-between gap-6 rounded-3xl border-2 border-dashed border-brand-200 bg-white/70 p-5 text-brand-900 transition hover:border-brand-500 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600">
+        className="flex w-full flex-col justify-center gap-4 rounded-3xl border-2 border-dashed border-brand-200 bg-white/70 p-5 text-brand-900 transition hover:border-brand-500 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600">
         <span className="grid size-12 place-items-center rounded-2xl bg-lime-300 text-2xl font-bold" aria-hidden>+</span>
         <span>
           <span className="block text-lg font-extrabold">Host your own cart</span>
