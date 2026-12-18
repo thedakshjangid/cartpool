@@ -1,0 +1,12 @@
+{
+  "data": {
+    "id": "user-ravi",
+    "name": "Ravi",
+    "email": "ravi@example.test",
+    "hostel": {
+      "id": "hostel-a",
+      "name": "Hostel A",
+      "code": "A"
+    }
+  }
+}
