@@ -12,6 +12,7 @@
     "serverNow": "2026-12-19T12:30:00Z",
     "deadline": "2026-12-19T12:30:00Z",
     "paymentDeadline": "2026-12-19T12:45:00Z",
+    "participantCount": 2,
     "activeCount": 2,
     "confirmedCount": 0,
     "canOrder": false,

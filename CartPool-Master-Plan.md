@@ -1,6 +1,6 @@
 # CartPool | Frigga MERN assessment
 
-**Single project plan · v1 · 18–21 December 2026 · All times IST**  
+**Single project plan · v1.1 · 18–21 December 2026 · All times IST**  
 Target submission **Monday 3 PM** · Deadline **Monday 5 PM**  
 Save this file at the repository root. It replaces both earlier drafts. All implementation and tests below are planned work.
 
@@ -26,7 +26,7 @@ A hostel resident who wants ₹30 noodles can find a cart in their building, see
 | ChatGPT / Codex | feature/api · server/ including its package files, tests, seed data and server/.env.example | Auth, permissions, database, endpoints, fees, deadlines, concurrent edits and integration tests |
 | Claude Code | feature/ui · client/ including its package files, mocks and tests | React screens, responsive layout, client API adapter, polling, offline recovery and UI tests |
 
-**Parallel start.** Commit this plan and root scaffold first. Use separate package locks in client/ and server/ with no root npm workspaces. Root scripts delegate to those directories. Claude can use the example in section 5 immediately. Codex implements and tests the same values. Use one new branch per follow-up fix. If a tool assigns its own branch name, keep the same directory ownership.
+**Parallel start.** Codex created the root scaffold in d7d131f. Start both branches from the shared v1.1 contract commit identified in issue #1. Daksh coordinates further root edits. Use separate package locks in client/ and server/ with no root npm workspaces. Root scripts delegate to those directories. Claude can use the example in section 5 immediately. Codex implements and tests the same values. Use one new branch per follow-up fix. If a tool assigns its own branch name, keep the same directory ownership.
 
 **Shared progress.** Pin one GitHub issue called “CartPool integration”. Each agent reads the latest plan, issue and other pull request before a session. Post a handoff in the PR or give it to Daksh to post if write access is unavailable. Include branch, commit, completed behaviour, exact tests run and results, remaining blocker and next owner. Never include secrets. A change to the contract needs an example and agreement in the issue before editing either implementation. Daksh updates this file once. Neither agent should silently change routes or rewrite the other branch.
 
@@ -36,11 +36,11 @@ A hostel resident who wants ₹30 noodles can find a cart in their building, see
 
 **For Codex**
 
-> Read CartPool-Master-Plan.md and the latest integration issue. Own server/ only. Implement the v1 API, seed data, pricing and cart state tests first. Return sample responses and exact test results. Flag any contract change before implementing it. Leave client/ and root files alone. End with a handoff for Claude and Daksh.
+> Read CartPool-Master-Plan.md and the latest integration issue. Own server/ only. Implement the v1.1 API, seed data, pricing and cart state tests first. Return sample responses and exact test results. Flag any contract change before implementing it. Leave client/ and root files alone. End with a handoff for Claude and Daksh.
 
 **For Claude Code**
 
-> Read CartPool-Master-Plan.md and the latest integration issue. Own client/ only. Build the responsive hostel board and shared checkout using the v1 fixture first. Keep mocks behind one explicit development flag, default off. Use server totals and timestamps. Test stale responses, lock, unpaid and pickup states. Run against the API when available. Leave server/ and root files alone. End with a handoff for Codex and Daksh.
+> Read CartPool-Master-Plan.md and the latest integration issue. Own client/ only. Build the responsive hostel board and shared checkout using the v1.1 fixture first. Keep mocks behind one explicit development flag, default off. Use server totals and timestamps. Test stale responses, lock, unpaid and pickup states. Run against the API when available. Leave server/ and root files alone. End with a handoff for Codex and Daksh.
 
 ## 3. Build schedule
 
@@ -87,11 +87,25 @@ Asha starts with ₹169 in groceries. Ravi joins from the board and adds ₹30 n
 - **Ordered → Ready for pickup.** Only the host can place a fully confirmed order or mark pickup ready. Host cancellation is allowed before placement. Host cannot leave. A guest can leave while open, removing their items.
 - **Cancelled and pickup ready** are final. Store timestamps in MongoDB. On delayed access evaluate all elapsed deadlines in order. Do not start a new payment window just because the server restarted.
 
-## 5. Shared technical contract · v1
+## 5. Shared technical contract · v1.1
 
 **Stack.** React, Vite, Tailwind, React Router and Axios with an Express API, MongoDB and Mongoose. Validate inputs with Zod, hash passwords with bcrypt, authenticate using JWT, and rate-limit login. Keep pricing and lifecycle functions independent of HTTP and MongoDB. Use Jest and Supertest for the API and Vitest with React Testing Library for UI.
 
 **Storage.** User holds unique email, password hash and hostel ID. Platform holds fee rules. Product holds name, unit, category and pricePaise. Cart embeds up to 20 participants, each with item lines and confirmation, plus host, hostel, pickup, unique invite code, rules snapshot, deadlines, frozen bills, status and version. Index hostel/status/deadline and participant IDs. Seed Asha and Ravi in Hostel A, one outsider in Hostel B, and products priced at ₹169 and ₹30.
+
+### Connection and identity
+
+Use relative URLs with Axios baseURL `/api`. In Vite proxy `/api` to `http://localhost:5000` with changeOrigin true and preserve the prefix. The full health URL is `http://localhost:5000/api/health`. Keep frontend requests same-origin in production via a reverse proxy, or configure an explicit allowed frontend origin for a separate API.
+
+GET /api/auth/me returns the following shape. Registration and login return `{"data":{"token":"…","user":{…}}}` with the same user fields. Demo hostel codes A and B identify buildings. They are public labels, never access secrets.
+
+```json
+{"data":{"id":"user-ravi","name":"Ravi","email":"ravi@example.test","hostel":{"id":"hostel-a","name":"Hostel A","code":"A"}}}
+```
+
+On a protected 401 stop polling, clear session state and redirect once to login with a validated local return path, preserving /join/:code. Resume after login. Show failed login credentials inline. A 403 keeps the session intact.
+
+Use unique immutable product slugs in the API, e.g. `noodles` and `grocery-pack`, including line items and product URLs. MongoDB ObjectIds can stay internal. Treat user, cart and quote IDs as opaque strings. Leave returns exactly `{"data":{"id":"cart1"}}` for cart1.
 
 **API.** Prefix all paths with /api. Use Bearer tokens except for health, registration and login. For success return JSON with a data field. Return arrays for lists. Use ISO UTC timestamps. Use the same cart view after cart reads and mutations for participants. Leave returns only the cart ID. Never trust client prices, owner IDs or supplied totals.
 
@@ -100,12 +114,14 @@ Asha starts with ₹169 in groceries. Ravi joins from the board and adds ₹30 n
 | GET /health | Health state |
 | POST /auth/register, POST /auth/login, GET /auth/me | Register with name, email, password, hostelCode. Login with email and password. Auth writes return token and user. Me returns user |
 | GET /products | Array of id, name, category, unit, pricePaise |
-| GET /carts?scope=hostel or scope=mine | Summary array with id, title, pickup, hostName, status, deadline, activeCount, remainingPaise, inviteCode and serverNow |
+| GET /carts?scope=hostel or scope=mine | Summary array with id, title, pickup, hostName, isHost, status, deadline, paymentDeadline, participantCount, activeCount, remainingPaise, inviteCode, version and serverNow |
 | POST /carts | title, pickup, durationMinutes. Server derives hostel and host |
 | GET /carts/invite/:code, POST /carts/invite/:code/join | Matching hostel only. Preview summary, then idempotent join |
 | GET /carts/:id | Participant view below |
-| PUT /carts/:id/items/:productId | qty 0–10 and version. Zero removes the line |
+| PUT /carts/:id/items/:productId | Only an absolute integer qty 0–10. Zero removes the line. No cart version |
 | POST /carts/:id/leave, /lock, /confirm, /order, /ready, /cancel | Each suffix follows /carts/:id. Send version. Confirm also sends quoteId |
+
+Use the same summary for both lists and invite preview. participantCount counts current members including the host and people with empty baskets. activeCount counts only shoppers with items. Guests get counts without other shoppers’ purchases. paymentDeadline is an ISO timestamp after lock and null before lock, including carts cancelled before locking. Only show a payment countdown while locked and awaiting payments.
 
 **Example response for Ravi after locking.** Use the same data in UI fixtures and API assertions. For open carts use null quoteId and paymentDeadline, false canOrder and estimated bill values. Hosts also receive shoppingList with productId, name and qty, plus payments with userId, name, duePaise and confirmed. Other users receive neither host field.
 
@@ -117,7 +133,7 @@ Asha starts with ₹169 in groceries. Ravi joins from the board and adds ₹30 n
     "status": "locked", "version": 5, "quoteId": "q1",
     "serverNow": "2026-12-19T12:30:00Z", "deadline": "2026-12-19T12:30:00Z",
     "paymentDeadline": "2026-12-19T12:45:00Z",
-    "activeCount": 2, "confirmedCount": 0, "canOrder": false,
+    "participantCount": 2, "activeCount": 2, "confirmedCount": 0, "canOrder": false,
     "subtotalPaise": 19900, "feesPaise": 900, "remainingPaise": 0,
     "myItems": [{"productId":"noodles","name":"Noodles","qty":1,"pricePaise":3000}],
     "myBill": {"itemsPaise":3000,"feePaise":450,"duePaise":3450,
@@ -126,15 +142,32 @@ Asha starts with ₹169 in groceries. Ravi joins from the board and adds ₹30 n
 }
 ```
 
-**Consistency.** Use status values open, locked, ordered, ready, cancelled. Ready means pickup. Compare version, allowed status and deadline during atomic writes. Increment version on change. For a stale update return 409 and refresh before retrying. A repeat confirmation of the same quote already recorded is a no-op. Poll every four seconds, discard older versions and resync from serverNow. Back off on failures and show an offline banner.
+### Write and polling rules
 
-**Errors.** Use a consistent response such as `{"error":{"code":"CART_LOCKED","message":"This cart is locked.","details":[]}}`. Map validation to 400, expired login to 401, denied access to 403, missing resources to 404 and stale, full or invalid-state conflicts to 409. Show the reason and a recovery action. Never expose error stacks or password hashes.
+- Status values are open, locked, ordered, ready and cancelled. Ready means pickup. Every successful change increments version. Poll every four seconds, ignore older versions, use serverNow for the countdown and back off on network errors.
+- PUT items accepts `{"qty":2}`. Atomically set only the authenticated member’s product line with membership, open status and unexpired deadline in the write predicate. Use an atomic update pipeline or equivalent to avoid duplicate lines. Never replace the cart from an older read. Different shoppers can both succeed without a version conflict. Serialize edits per product on the client. The last accepted absolute quantity wins for the same shopper and product.
+- Join atomically checks capacity, hostel and open deadline. All POST actions in the last table row require version. Lock freezes amounts from the exact version read. If an edit wins, recompute from fresh data before locking. If lock wins, reject the late edit. Automatic expiry uses the same conditional write and retries from a fresh read on conflict.
+- On STALE_VERSION refresh and show the updated state before retrying. For confirmation, bind quoteId to the frozen bill. Repeat confirmation for the same shopper and quote is idempotent even if the version has advanced. Never confirm a different quote silently. Placement requires all active users confirmed.
+
+### Error codes
+
+Use `{"error":{"code":"CART_LOCKED","message":"This cart is locked.","details":[]}}`. Preserve the session unless authentication failed. Never expose stack traces or hashes.
+
+| HTTP | error.code | UI response |
+|---|---|---|
+| 400 | VALIDATION_ERROR | Show field errors |
+| 401 | INVALID_CREDENTIALS, AUTH_REQUIRED, TOKEN_EXPIRED | Inline login error or protected-session recovery above |
+| 403 | NOT_SAME_HOSTEL, NOT_PARTICIPANT, HOST_ONLY | Explain access restriction |
+| 404 | CART_NOT_FOUND, PRODUCT_NOT_FOUND, INVITE_NOT_FOUND | Offer board or catalogue |
+| 409 | EMAIL_TAKEN, CART_FULL, CART_LOCKED, CART_EMPTY, INVALID_STATE, HOST_CANNOT_LEAVE | Show reason and refresh relevant view |
+| 409 | STALE_VERSION, QUOTE_MISMATCH, PAYMENT_EXPIRED, UNSETTLED_PARTICIPANTS | Reload the current bill and show the outstanding action |
+| 500 | INTERNAL_ERROR | Offer retry after checking state |
 
 ## 6. Quality and submission checklist
 
 - [ ] Pricing tests cover ₹98.99, ₹99, ₹198.99, ₹199, empty cart, empty host, and ₹9 across seven shoppers (four pay ₹1.29 and three pay ₹1.28). Check every bill reconciles and no one pays more than solo under these fee rules.
 - [ ] API tests cover the complete demo, duplicate joins, 21st member, unauthorized hostel invite, forged owner and price, host-only actions, stale quote, double confirmation and unpaid placement.
-- [ ] Race two writes with the same version. Verify one conflict, refresh and retry, then check both users' items persist. Race lock against edit. Advance a fake clock across both deadlines and verify cancellation after restart.
+- [ ] Race separate shoppers’ item edits without versions. Verify both succeed and persist. Check stale host actions return 409. Race lock against edit. Advance a fake clock across both deadlines and verify cancellation after restart.
 - [ ] UI tests cover the fee progress bar, locked controls, failed requests and older polls. Manually test phone width, refresh, guest login via link and two browser profiles with mocks off.
 - [ ] Daksh uses Code0 in VS Code for 3–5 real tasks. Suggested tasks include schema review, fee edge cases, a concurrent write test, stale polling and a genuine bug fix. Log prompt, suggestion, accepted or rejected changes, verification, screenshot and commit as each occurs. Credit Claude and Codex separately.
 - [ ] Root README covers the problem, demo boundaries, architecture, screenshots, setup, example environment, seed logins, API, tests, limitations, AI use and demo link. Include a short bug log. Verify npm run seed, npm run dev, npm test, npm run lint and npm run build after documented installation.
