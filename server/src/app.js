@@ -1,3 +1,4 @@
+const { savings } = require("./savings");
 const express = require("express");
 const helmet = require("helmet");
 const { rateLimit } = require("express-rate-limit");
@@ -99,6 +100,7 @@ function createApp(secret, clock = () => new Date()) {
     next();
   });
   api.get("/auth/me", (req, res) => send(res, req.user));
+  api.get("/me/savings", async ({ user }, res) => send(res, await savings(user)));
   api.get("/products", async (_, res) =>
     send(res, await Product.find({}, "-_id").lean()),
   );

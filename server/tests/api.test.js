@@ -262,3 +262,38 @@ test("summaries count confirmations without naming who paid", async () => {
     expect(s).not.toHaveProperty("myBill");
   }
 });
+
+test("savings are private and count frozen bills only after pickup readiness", async () => {
+  const empty = { totalSavedPaise: 0, completedOrders: 0, sharedFeesPaise: 0,
+    soloFeesPaise: 0, itemsPaise: 0, recent: [] };
+  await app.get("/api/me/savings").expect(401);
+  const locked = await action(a, "lock", await pair());
+  await action(a, "confirm", locked);
+  const ordered = await action(a, "order", await action(b, "confirm", locked));
+  expect(await ok(b, "me/savings")).toEqual(empty);
+  await action(a, "ready", ordered);
+  expect(await ok(outside, "me/savings")).toEqual(empty);
+  expect(await ok(b, "me/savings")).toEqual({
+    totalSavedPaise: 5950, completedOrders: 1, sharedFeesPaise: 450,
+    soloFeesPaise: 6400, itemsPaise: 3000,
+    recent: [{ cartId: c.id, title: "Snacks", completedAt: new Date(now).toISOString(),
+      itemsPaise: 3000, feePaise: 450, savedPaise: 5950 }],
+  });
+  expect((await ok(a, "me/savings")).totalSavedPaise).toBe(3450);
+});
+test("history caps recent rows, preserves lifetime totals and excludes empty hosts", async () => {
+  await ok(b, join(), {});
+  const locked = await action(a, "lock", await item(b, "noodles"));
+  await action(a, "ready", await action(a, "order", await action(b, "confirm", locked)));
+  expect((await ok(a, "me/savings")).completedOrders).toBe(0);
+  const { hostId, hostelId, members, quote } = await Cart.findOne({id:c.id}).lean();
+  await Cart.insertMany(Array.from({ length: 12 }, (_, i) => ({
+    hostId, hostelId, members, quote, title: "Trip " + i, inviteCode: "test-" + i,
+    status: i === 11 ? "cancelled" : "ready", completedAt: new Date(now + i + 1),
+  })));
+  const result = await ok(b, "me/savings");
+  expect(result.completedOrders).toBe(12);
+  expect(result.itemsPaise).toBe(36000);
+  expect(result.recent).toHaveLength(10);
+  expect(result.recent[0].title).toBe("Trip 10");
+});

@@ -14,7 +14,11 @@
 - [x] Fixtures valid; 6 pricing, 14 API and 34 UI tests passed; both lint commands and production build passed.
 - [x] New root demo command built the client, started MongoDB, served the site, passed health/login/product checks, and refused a duplicate launch on port 5174 in the Linux workspace.
 - [ ] Verify the updated launcher from a fresh Windows clone on Daksh's laptop.
-- [ ] Capture and verify final submission demo video and Code0 evidence.
+- [x] Captured the 97-second storefront walkthrough and 12 screenshots. Code0 session notes are in docs/code0-log.md. Supporting screenshots remain private.
+
+## Storefront release
+
+The storefront adds search, categories, a mobile bill bar and a personal savings dashboard. The release suite has 6 pricing tests, 17 API tests and 44 UI tests. MongoDB 7.0.24 was selected for Linux compatibility. The dashboard uses frozen personal bills from ready carts and excludes empty baskets. The video predates a minor spacing change to the start-cart tile.
 
 ## Bug log
 
