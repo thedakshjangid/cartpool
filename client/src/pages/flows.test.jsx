@@ -1,6 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { loginAs, renderApp, useMockApi } from '../test/utils';
+import { api } from '../api';
 import { advanceMockClock, mockState } from '../mocks/adapter';
 
 beforeEach(() => useMockApi());
@@ -78,6 +79,19 @@ describe('the two-shopper demo', () => {
     expect(screen.getByTestId('qty-Biscuits')).toHaveTextContent('3');
   });
 
+  it('allows two shoppers to confirm from the same cart version and ignores a repeat', async () => {
+    const cart = mockState().carts[0];
+    cart.participants.push({ userId: 'user-ravi', items: [{ productId: 'noodles', name: 'Noodles', qty: 1, pricePaise: 3000 }], confirmed: false });
+    loginAs('user-asha');
+    const locked = await api.lock(cart.id, cart.version);
+    await api.confirm(cart.id, locked.version, locked.quoteId);
+    loginAs('user-ravi');
+    const paid = await api.confirm(cart.id, locked.version, locked.quoteId);
+    expect(paid.confirmedCount).toBe(2);
+    expect(paid.version).toBe(locked.version + 2);
+    expect(await api.confirm(cart.id, locked.version, locked.quoteId)).toMatchObject({ confirmedCount: 2, version: paid.version });
+  });
+
   it('runs lock → blocked placement → confirm → order → pickup', async () => {
     // Ravi joins and adds noodles directly in the mock.
     const cart = mockState().carts[0];
@@ -95,11 +109,20 @@ describe('the two-shopper demo', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Simulate payment of ₹173.50' }));
     expect(await screen.findByText(/You confirmed/)).toBeInTheDocument();
 
+    expect(screen.getByText('Awaiting payments')).toBeInTheDocument();
+    expect(screen.getByText(/Waiting for others/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Place order (1/2 paid)' })).toBeDisabled();
+
     // Ravi confirms elsewhere; the next refresh shows the order can be placed.
     const p = cart.participants.find((x) => x.userId === 'user-ravi');
     p.confirmed = true;
     cart.version += 1;
     await screen.findByText('Everyone has confirmed', {}, { timeout: 6000 });
+    expect(screen.getByText('All payments confirmed', { exact: true })).toBeInTheDocument();
+    expect(screen.getByText(/You confirmed.*All payments confirmed/)).toBeInTheDocument();
+    expect(screen.queryByText(/Waiting for others/)).not.toBeInTheDocument();
+    expect(screen.queryByText('Awaiting payments')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Place order' })).toBeEnabled();
     await userEvent.click(screen.getByRole('button', { name: 'Place order' }));
     await userEvent.click(await screen.findByRole('button', { name: 'Mark ready for pickup' }));
     expect(await screen.findByText('Ready for pickup', { selector: 'p' })).toBeInTheDocument();

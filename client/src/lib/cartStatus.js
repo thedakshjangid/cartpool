@@ -6,6 +6,11 @@ export const STATUS_LABEL = {
   cancelled: 'Cancelled',
 };
 
+// canOrder is host-only. The counts describe the same frozen quote for every member.
+export function allPaymentsConfirmed(cart) {
+  return cart.status === 'locked' && cart.activeCount > 0 && cart.confirmedCount === cart.activeCount;
+}
+
 export const FINAL_STATUSES = new Set(['ready', 'cancelled']);
 
 export const CANCEL_SHORT = {

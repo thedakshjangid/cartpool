@@ -289,11 +289,17 @@ const routes = [
     const user = authUser(c);
     const cart = memberCart(id, user);
     const me = participant(cart, user.id);
-    // Repeat confirmation of the same quote is idempotent even if version moved.
-    if (action === 'confirm' && cart.status === 'locked' && me.confirmed && body?.quoteId === cart.quoteId) {
-      return cartView(cart, user);
+    // The real API binds confirmations to a frozen quote, independently of version.
+    if (action === 'confirm') {
+      if (typeof body?.quoteId !== 'string' || !body.quoteId || (body.version !== undefined && (!Number.isInteger(body.version) || body.version < 0))) {
+        fail(400, 'VALIDATION_ERROR', 'Invalid quote.');
+      }
+      if (cart.cancelReason === 'unpaid') fail(409, 'PAYMENT_EXPIRED', 'Payment expired.');
+      if (body.quoteId !== cart.quoteId) fail(409, 'QUOTE_MISMATCH', 'Quote changed.');
+      if (me.confirmed) return cartView(cart, user);
+    } else {
+      requireVersion(cart, body);
     }
-    requireVersion(cart, body);
     switch (action) {
       case 'leave':
         if (cart.hostId === user.id) fail(409, 'HOST_CANNOT_LEAVE', 'Host cannot leave.');

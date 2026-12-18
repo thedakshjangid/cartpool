@@ -72,10 +72,10 @@ const STATUS_TONES = {
   cancelled: 'bg-slate-200 text-slate-700',
 };
 
-export function StatusBadge({ status }) {
+export function StatusBadge({ status, label }) {
   return (
     <span className={cx('inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold', STATUS_TONES[status] || STATUS_TONES.cancelled)}>
-      {STATUS_LABEL[status] || status}
+      {label ?? (STATUS_LABEL[status] || status)}
     </span>
   );
 }
