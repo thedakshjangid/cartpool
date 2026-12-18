@@ -140,7 +140,10 @@ test("restart across both deadlines", async () => {
   await pair();
   now += 1200000;
   app = boot();
-  expect((await ok(a, path())).status).toBe("cancelled");
+  expect(await ok(a, path())).toMatchObject({
+    status: "cancelled",
+    cancelReason: "unpaid",
+  });
   await fails("CART_LOCKED", 409, b, path("/items/noodles"), { qty: 2 }, "put");
 });
 test("partial payment expires without repricing", async () => {
@@ -149,6 +152,7 @@ test("partial payment expires without repricing", async () => {
   now += 900000;
   expect(await ok(b, path())).toMatchObject({
     status: "cancelled",
+    cancelReason: "unpaid",
     confirmedCount: 0,
     myBill: { duePaise: 3450, confirmed: false },
   });
@@ -169,4 +173,36 @@ test("lock race yields a coherent frozen quote", async () => {
   expect(latest.myBill.itemsPaise).toBe(
     latest.status === "locked" ? 3000 : 6000,
   );
+});
+test("empty deadline records the reason in the cart and summaries", async () => {
+  expect(c).not.toHaveProperty("cancelReason");
+  now += 300000;
+  expect(await ok(a, path())).toMatchObject({
+    status: "cancelled",
+    cancelReason: "empty",
+  });
+  expect((await ok(a, "carts?scope=mine"))[0].cancelReason).toBe("empty");
+  expect((await ok(a, "carts/invite/" + c.inviteCode)).cancelReason).toBe(
+    "empty",
+  );
+});
+test("manual cancellation after partial confirmation stays distinct from timeout", async () => {
+  const locked = await action(a, "lock", await pair());
+  expect(locked).not.toHaveProperty("cancelReason");
+  const paid = await action(b, "confirm", locked);
+  await action(a, "cancel", paid);
+  now += 1200000;
+  app = boot();
+  expect(await ok(b, path())).toMatchObject({
+    status: "cancelled",
+    cancelReason: "host",
+    confirmedCount: 0,
+    myBill: { confirmed: false },
+  });
+});
+test("legacy cancelled carts show only a reason that was recorded", async () => {
+  await Cart.updateOne({ id: c.id }, { $set: { status: "cancelled" } });
+  expect(await ok(a, path())).not.toHaveProperty("cancelReason");
+  await Cart.updateOne({ id: c.id }, { $set: { expired: true } });
+  expect((await ok(a, path())).cancelReason).toBe("unpaid");
 });

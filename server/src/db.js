@@ -42,6 +42,7 @@ const Cart = model(
     quoteId: String,
     confirmed: [String],
     expired: Boolean,
+    cancelReason: { type: String, enum: ["empty", "unpaid", "host"] },
   },
   [{ hostelId: 1, status: 1, deadline: 1 }, { "members.id": 1 }],
 );
