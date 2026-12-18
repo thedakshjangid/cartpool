@@ -11,7 +11,7 @@ import { Money } from '../components/Money';
 import { Button, Card, Notice, Spinner, StatusBadge } from '../components/ui';
 import { useItemEditor } from '../hooks/useItemEditor';
 import { usePolling } from '../hooks/usePolling';
-import { cancelExplanation, FINAL_STATUSES } from '../lib/cartStatus';
+import { allPaymentsConfirmed, cancelExplanation, FINAL_STATUSES } from '../lib/cartStatus';
 
 export function CartPage() {
   const { id } = useParams();
@@ -64,7 +64,8 @@ export function CartPage() {
 
   const open = cart.status === 'open';
   const locked = cart.status === 'locked';
-  const awaitingPayment = locked && !cart.canOrder && cart.confirmedCount < cart.activeCount;
+  const paymentsComplete = allPaymentsConfirmed(cart);
+  const awaitingPayment = locked && !paymentsComplete && cart.confirmedCount < cart.activeCount;
   const owes = cart.myBill?.duePaise > 0;
 
   return (
@@ -75,7 +76,7 @@ export function CartPage() {
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="text-2xl font-bold sm:text-3xl">{cart.title}</h1>
-            <StatusBadge status={cart.status} />
+            <StatusBadge status={cart.status} label={paymentsComplete ? 'All payments confirmed' : undefined} />
           </div>
           <p className="text-slate-600">
             {cart.isHost ? 'You are hosting' : `Hosted by ${cart.hostName}`} · Pickup at {cart.pickup} · {cart.participantCount} {cart.participantCount === 1 ? 'member' : 'members'}
@@ -108,7 +109,7 @@ export function CartPage() {
         <Notice tone="warn">Connection trouble. Showing the last version we loaded and retrying.</Notice>
       )}
 
-      <StatusBanner cart={cart} />
+      <StatusBanner cart={cart} paymentsComplete={paymentsComplete} />
 
       <div className="grid gap-5 lg:grid-cols-[1fr_360px]">
         <div className="space-y-5">
@@ -174,7 +175,7 @@ export function CartPage() {
                 </Button>
               )}
               {locked && owes && cart.myBill.confirmed && (
-                <Notice tone="success">You confirmed <Money paise={cart.myBill.duePaise} />. Waiting for others.</Notice>
+                <Notice tone="success">You confirmed <Money paise={cart.myBill.duePaise} />. {paymentsComplete ? 'All payments confirmed.' : 'Waiting for others.'}</Notice>
               )}
               {cart.isHost && open && (
                 <Button className="w-full" variant="secondary" busy={busyAction === 'lock'} disabled={cart.activeCount === 0}
@@ -229,10 +230,10 @@ export function CartPage() {
   );
 }
 
-function StatusBanner({ cart }) {
+function StatusBanner({ cart, paymentsComplete }) {
   switch (cart.status) {
     case 'locked':
-      if (cart.canOrder || cart.confirmedCount >= cart.activeCount) {
+      if (paymentsComplete) {
         return <Notice tone="success" title="Everyone has confirmed">{cart.isHost ? 'You can place the order now.' : `Waiting for ${cart.hostName} to place the order.`}</Notice>;
       }
       return (

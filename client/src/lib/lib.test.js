@@ -1,7 +1,7 @@
 import { formatPaise } from './money';
 import { safeReturnPath } from './returnPath';
 import { clockSkewMs, formatDuration, msUntil } from './time';
-import { cancelExplanation } from './cartStatus';
+import { allPaymentsConfirmed, cancelExplanation } from './cartStatus';
 
 describe('formatPaise', () => {
   it('formats whole rupees and paise from integers', () => {
@@ -56,5 +56,15 @@ describe('cancelExplanation', () => {
   });
   it('explains a cancellation during checkout without blaming anyone', () => {
     expect(cancelExplanation({ paymentDeadline: 'x', confirmedCount: 0, activeCount: 2 })).toMatch(/nobody was charged/);
+  });
+});
+
+describe('allPaymentsConfirmed', () => {
+  it('requires a locked quote with at least one paying member and exact counts', () => {
+    expect(allPaymentsConfirmed({ status: 'locked', activeCount: 2, confirmedCount: 2, canOrder: false })).toBe(true);
+    for (const [status, activeCount, confirmedCount] of [
+      ['locked', 2, 1], ['locked', 0, 0], ['locked', 1, 2], ['open', 1, 1],
+      ['ordered', 1, 1], ['ready', 1, 1], ['cancelled', 1, 1],
+    ]) expect(allPaymentsConfirmed({ status, activeCount, confirmedCount })).toBe(false);
   });
 });

@@ -28,6 +28,26 @@ describe('v1.1 locked cart fixture (Ravi)', () => {
     expect(screen.getByText('0/2 confirmed.', { exact: false })).toBeInTheDocument();
   });
 
+  it.each([1, 2])('renders the guest confirmation state with %i of 2 confirmed', async (count) => {
+    vi.spyOn(api, 'getCart').mockResolvedValue({
+      ...lockedCart.data, confirmedCount: count, canOrder: false,
+      myBill: { ...lockedCart.data.myBill, confirmed: true },
+    });
+    renderApp('/carts/cart1');
+    await screen.findByRole('heading', { name: 'Evening snacks' });
+    if (count === 2) {
+      expect(screen.getByText('All payments confirmed', { exact: true })).toBeInTheDocument();
+      expect(screen.getByText(/You confirmed.*All payments confirmed/)).toBeInTheDocument();
+      expect(screen.getByText('Waiting for Asha to place the order.')).toBeInTheDocument();
+      expect(screen.queryByText(/Waiting for others/)).not.toBeInTheDocument();
+      expect(screen.queryByText('Awaiting payments')).not.toBeInTheDocument();
+    } else {
+      expect(screen.getByText('Awaiting payments')).toBeInTheDocument();
+      expect(screen.getByText(/Waiting for others/)).toBeInTheDocument();
+    }
+    expect(screen.queryByRole('button', { name: /Place order/ })).not.toBeInTheDocument();
+  });
+
   it('shows the cart under My carts on the board', async () => {
     renderApp('/');
     expect(await screen.findByText('Evening snacks')).toBeInTheDocument();
