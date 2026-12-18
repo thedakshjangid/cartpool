@@ -48,6 +48,17 @@ describe('v1.1 locked cart fixture (Ravi)', () => {
     expect(screen.queryByRole('button', { name: /Place order/ })).not.toBeInTheDocument();
   });
 
+  it.each([
+    [0, 'Awaiting payments', 'Pay within'],
+    [2, 'All payments confirmed', 'Paid'],
+  ])('board card with %i of 2 confirmed says %s', async (confirmedCount, badge, column) => {
+    api.listCarts.mockImplementation(async (scope) => (scope === 'mine' ? [{ ...myCarts.data[0], confirmedCount }] : []));
+    renderApp('/');
+    expect(await screen.findByText(badge)).toBeInTheDocument();
+    expect(screen.getByText(column)).toBeInTheDocument();
+    if (confirmedCount === 2) expect(screen.getByText('2/2')).toBeInTheDocument();
+  });
+
   it('shows the cart under My carts on the board', async () => {
     renderApp('/');
     expect(await screen.findByText('Evening snacks')).toBeInTheDocument();

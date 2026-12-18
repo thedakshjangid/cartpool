@@ -248,3 +248,17 @@ test("quote alone works for shoppers, never for an empty guest or another hostel
   });
   expect((await ok(a, path("/confirm"), payload)).canOrder).toBe(true);
 });
+test("summaries count confirmations without naming who paid", async () => {
+  const locked = await action(a, "lock", await pair());
+  const summary = async (token) =>
+    (await ok(token, "carts?scope=mine")).find((x) => x.id === c.id);
+  expect(await summary(b)).toMatchObject({ status: "locked", activeCount: 2, confirmedCount: 0 });
+  const paid = await action(b, "confirm", locked);
+  await action(a, "confirm", paid);
+  for (const token of [a, b]) {
+    const s = await summary(token);
+    expect(s).toMatchObject({ confirmedCount: 2, activeCount: 2 });
+    expect(s).not.toHaveProperty("payments");
+    expect(s).not.toHaveProperty("myBill");
+  }
+});

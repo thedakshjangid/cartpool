@@ -115,6 +115,7 @@ function summary(cart, user) {
     paymentDeadline: cart.paymentDeadline,
     participantCount: cart.participants.length,
     activeCount: live.activeIds.length,
+    confirmedCount: live.activeIds.filter((id) => participant(cart, id)?.confirmed).length,
     remainingPaise: Math.max(0, 19900 - live.subtotalPaise),
     inviteCode: cart.inviteCode,
     version: cart.version,
