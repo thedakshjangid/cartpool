@@ -237,18 +237,13 @@ Manual end-to-end checks with two and three browser contexts and mocks off are r
 
 > **TODO (author): fill in from your own Code0 sessions before submitting.** Record only sessions you actually ran in VS Code with the Code0 extension. Don't credit Code0 for changes Claude Code or Codex made. Add a screenshot of each session to `docs/code0/` and link it. Delete this note when done.
 
-Code0 was used inside VS Code for review, diagnosis and verification on the integrated codebase. The full log with prompts is in [docs/code0-log.md](docs/code0-log.md).
+### Activity 1 — Diagnosing contradictory payment messages
 
-### Activity 1: _title_
-
-- **Prompt:** _what you asked Code0, verbatim or close_
-- **Code0's suggestion:** _what it found or proposed_
-- **Decision:** _what you accepted, changed or rejected, and why_
-- **Verification:** _test, command or manual check you ran, with the result_
-- **Outcome:** _commit or PR link, or “no change needed”_
-- **Evidence:** _screenshot link_
-
-> `docs/code0-log.md` already records one session from 18 December (diagnosing the “Waiting for others” payment status bug). The fix that shipped was implemented by Codex in a519d77, not by Code0. If you use it here, describe Code0's part as the diagnosis only.
+- **Prompt** — After both shoppers confirmed, why did the banner say everyone had confirmed while the card and badge still showed pending payments? Inspect the frontend and recommend regression tests without editing files.
+- **Code0’s finding** — The banner checked group readiness, the payment notice checked only the current shopper, and the badge used the cart status alone.
+- **Decision** — Keep the cart locked until placement. Derive display readiness from a positive active shopper count and matching confirmation count. Only the host can place an order, so the host’s permission flag cannot determine the guest message.
+- **Verification and outcome** — Codex reproduced two failing regression tests, implemented [a519d77](https://github.com/thedakshjangid/cartpool/commit/a519d772964ccb366b2668b66b7852e01ac2e0a5), and verified 34 UI tests at that revision plus a two-shopper browser walkthrough. Code0 contributed the diagnosis and test plan. The separate local implementation attempt remains unverified.
+- **Evidence** — [Session log with the original prompt](docs/code0-log.md). The VS Code screenshot is pending.
 
 ### Activity 2: _title_
 
