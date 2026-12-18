@@ -31,3 +31,7 @@ Cancelled cart views, list summaries and invite previews may include `cancelReas
 | `unpaid` | The payment window closed before everyone confirmed. |
 
 For an unknown cause, show “This cart was cancelled.” Cancellation voids all mock confirmations. No money moves.
+
+## Concurrent mock confirmations
+
+POST /api/carts/:id/confirm requires quoteId. Existing clients can still send version, but the server checks the frozen quote and deadline instead of rejecting a payment when another shopper confirms. The atomic write adds the authenticated shopper once and increments the version once. A duplicate returns the latest state. Leave, lock, order, ready and cancel still require the current version.

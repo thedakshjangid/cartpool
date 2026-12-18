@@ -30,12 +30,7 @@ function expiry(c, now) {
 }
 function transition(c, userId, action, input, now) {
   const host = c.hostId === userId;
-  if (!["leave", "confirm"].includes(action)) check(host, "HOST_ONLY", 403);
-  if (action === "confirm") {
-    check(!c.expired, "PAYMENT_EXPIRED");
-    check(input.quoteId === c.quoteId, "QUOTE_MISMATCH");
-    if (c.confirmed.includes(userId)) return null;
-  }
+  if (action !== "leave") check(host, "HOST_ONLY", 403);
   check(c.version === input.version, "STALE_VERSION");
   const requireState = (s) =>
     check(c.status === s, s === "open" ? "CART_LOCKED" : "INVALID_STATE");
@@ -48,13 +43,6 @@ function transition(c, userId, action, input, now) {
       requireState("open");
       check(price(c).activeCount, "CART_EMPTY");
       return lock(c, now);
-    case "confirm":
-      requireState("locked");
-      check(
-        c.quote.bills.some((b) => b.id === userId && b.duePaise),
-        "INVALID_STATE",
-      );
-      return { confirmed: [...c.confirmed, userId] };
     case "order":
       requireState("locked");
       check(settled(c), "UNSETTLED_PARTICIPANTS");
