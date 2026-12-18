@@ -1,0 +1,16 @@
+const assert = require('node:assert/strict');
+const { data } = require('../docs/fixtures/locked-cart.json');
+const bill = data.myBill;
+assert.equal(data.status, 'locked');
+assert.equal(data.subtotalPaise, 19900);
+assert.equal(data.feesPaise, 900);
+assert.equal(data.remainingPaise, 0);
+assert.equal(data.activeCount, 2);
+assert.equal(bill.itemsPaise, data.myItems.reduce((sum, item) => sum + item.qty * item.pricePaise, 0));
+assert.equal(bill.feePaise, data.feesPaise / data.activeCount);
+assert.equal(bill.duePaise, bill.itemsPaise + bill.feePaise);
+assert.equal(bill.duePaise, 3450);
+assert.equal(bill.soloPaise - bill.duePaise, bill.savedPaise);
+assert.equal(bill.savedPaise, 5950);
+assert.equal(17350 + bill.duePaise, data.subtotalPaise + data.feesPaise);
+console.log('Locked cart fixture passed');
