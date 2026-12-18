@@ -8,6 +8,7 @@ import { CartPage } from './pages/CartPage';
 import { JoinPage } from './pages/JoinPage';
 import { NewCartPage } from './pages/NewCartPage';
 import { NotFoundPage } from './pages/NotFoundPage';
+import { SavingsPage } from './pages/SavingsPage';
 
 export function AppRoutes() {
   return (
@@ -20,6 +21,7 @@ export function AppRoutes() {
           <Route path="/carts/new" element={<NewCartPage />} />
           <Route path="/carts/:id" element={<CartPage />} />
           <Route path="/join/:code" element={<JoinPage />} />
+          <Route path="/savings" element={<SavingsPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Route>

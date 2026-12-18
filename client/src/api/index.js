@@ -10,6 +10,9 @@ export const api = {
   login: (body) => http.post('/auth/login', body).then(data),
   me: () => http.get('/auth/me').then(data),
 
+  // Proposed contract on issue #8 (Codex implements the server side).
+  savings: () => http.get('/me/savings').then(data),
+
   products: () => http.get('/products').then(data),
 
   listCarts: (scope) => http.get('/carts', { params: { scope } }).then(data),

@@ -8,7 +8,7 @@ MERN stack: MongoDB, Express, React and Node.js. Built for the Frigga Cloud Soft
 
 ![Both shoppers confirmed, host can place the order](client/demo/screenshots/desktop-05-all-confirmed.png)
 
-**[Watch the 100-second two-user walkthrough](client/demo/cartpool-demo.mp4)** · [Demo notes and all screenshots](client/demo.md)
+**[Watch the 97-second two-user walkthrough](client/demo/cartpool-demo.mp4)** · [Demo notes and all screenshots](client/demo.md)
 
 ## Contents
 
@@ -188,6 +188,7 @@ All routes are under `/api`. Success responses are `{"data": ...}`. Errors are `
 | `POST /auth/register` | `name, email, password, hostelCode` → token and user |
 | `POST /auth/login` | `email, password` → token and user (rate-limited) |
 | `GET /auth/me` | Current user and hostel |
+| `GET /me/savings` | Authenticated personal totals and up to ten recent purchases, newest first. Only ready carts with a positive personal basket count. Earlier orders without completion dates show no date. |
 | `GET /products` | Catalogue: `id` (slug), `name`, `category`, `unit`, `pricePaise` |
 | `GET /carts?scope=hostel\|mine` | Cart summaries for the board: counts, deadlines, `remainingPaise`, `confirmedCount`, never other people's items |
 | `POST /carts` | Start a cart: `title, pickup, durationMinutes` |
@@ -214,14 +215,17 @@ npm run build   # production client build
 |---|---:|---|
 | Fixture check | 1 script | The shared API example adds up: ₹199 subtotal, ₹9 fees, ₹34.50 + ₹173.50 = ₹208, summary matches cart view |
 | Pricing (Jest) | 6 | Fee tier boundaries at ₹0, ₹99 and ₹199; leftover paise across 7 shoppers; host with no items owes ₹0; 200 deterministic carts where bills always sum to the total and nobody saves a negative amount |
-| API (Node test runner + Supertest, real MongoDB in memory) | 15 | Auth and hostel privacy, permissions, simultaneous additions, lock race, both deadlines across a restart, partial payment expiry, double-click and simultaneous confirmation, cancellation reasons, summary counts |
-| UI (Vitest + RTL) | 40 | Money and server-clock helpers, polling ignores stale responses and stops on 401, fee bar, fixture rendering, full login → join → lock → confirm → order → pickup flow, form error messages |
+| API (Node test runner + Supertest, real MongoDB in memory) | 17 | Private savings history, auth and hostel privacy, permissions, simultaneous additions, lock race, both deadlines across a restart, partial payment expiry, double-click and simultaneous confirmation, cancellation reasons, summary counts |
+| UI (Vitest + RTL) | 44 | Savings dashboard, money and server-clock helpers, polling ignores stale responses and stops on 401, fee bar, fixture rendering, full login → join → lock → confirm → order → pickup flow, form error messages |
 
 The API tests download a MongoDB binary on first run. If that download is blocked, point `MONGOMS_SYSTEM_BINARY` at an existing `mongod`.
 
 Manual end-to-end checks with two and three browser contexts and mocks off are recorded in [docs/testing.md](docs/testing.md).
 
 ## Known limitations
+
+- **Demo database compatibility.** If MongoDB aborts during CPU detection on Linux, try `MONGOMS_VERSION=7.0.24 npm run demo` for this local prototype. The same override worked for the API tests.
+- **Visuals.** Product cards use original illustrations. Profiles fall back to initials. Photo uploads and live retail integration are outside this assessment.
 
 - **Simulated money and stock.** No payment gateway, retailer API, refunds or stock checks. “Simulate payment” only records consent to a frozen amount.
 - **Hostel membership is self-declared.** Hostel codes A and B are public labels chosen at registration, not verified residency.
@@ -266,8 +270,8 @@ The project owner set the scope, coordinated the work and ran manual checks. Cod
 
 | Tool | Area | What it did |
 |---|---|---|
-| ChatGPT / Codex | `server/`, root scripts | API, Mongoose models, pricing, lifecycle and concurrency logic, seed data, backend tests ([PR #3](https://github.com/thedakshjangid/cartpool/pull/3)). Also the one-command demo launcher and the integration fix in a519d77 |
-| Claude Code | `client/` | React UI, API adapter, polling, mocks and UI tests ([PR #2](https://github.com/thedakshjangid/cartpool/pull/2)), the demo video and screenshots ([PR #6](https://github.com/thedakshjangid/cartpool/pull/6)), form error fix ([PR #4](https://github.com/thedakshjangid/cartpool/pull/4)), board confirmation count ([PR #5](https://github.com/thedakshjangid/cartpool/pull/5), which also changed the API with the owner's approval), and a draft of this README |
+| ChatGPT / Codex | `server/`, root scripts | API, Mongoose models, pricing, lifecycle and concurrency logic, seed data, backend tests ([PR #3](https://github.com/thedakshjangid/cartpool/pull/3)). Also the one-command demo launcher and the integration fix in a519d77, the savings API and the storefront demo refresh |
+| Claude Code | `client/` | React UI, API adapter, polling, mocks and UI tests ([PR #2](https://github.com/thedakshjangid/cartpool/pull/2)), the storefront ([PR #10](https://github.com/thedakshjangid/cartpool/pull/10)), the original recording scripts and screenshots ([PR #6](https://github.com/thedakshjangid/cartpool/pull/6)), form error fix ([PR #4](https://github.com/thedakshjangid/cartpool/pull/4)), board confirmation count ([PR #5](https://github.com/thedakshjangid/cartpool/pull/5), which also changed the API with the owner's approval), and a draft of this README |
 | Code0 | Review and diagnosis | See [Code0 usage](#code0-usage) |
 
 ## Bug log

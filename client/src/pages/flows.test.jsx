@@ -52,7 +52,8 @@ describe('the two-shopper demo', () => {
     loginAs('user-ravi');
     renderApp('/');
     expect(await screen.findByText('Hosted by Asha · Hostel A reception')).toBeInTheDocument();
-    expect(screen.getByText('₹30')).toBeInTheDocument(); // still needed for free delivery
+    const nearbyCart = screen.getByRole('button', { name: 'Join Evening snacks' }).closest('li');
+    expect(within(nearbyCart).getByText('₹30')).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('button', { name: 'Join Evening snacks' }));
     expect(await screen.findByRole('heading', { name: 'Add your items' })).toBeInTheDocument();
