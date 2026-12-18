@@ -38,7 +38,7 @@ Record genuine sessions only. Do not attribute Claude or Codex changes to Code0.
 
 **Decision** — Document the existing cutoff for the simulated checkout. A new confirmation must pass the application clock check before the deadline. A write can finish later if expiry has not already cancelled the cart. A strict commit-time cutoff would require further work before real checkout.
 
-**Independent verification** — Codex ran the PR's 15 API tests and three additional local checks using a controlled clock and a pause before executing the final MongoDB confirmation query. All 18 passed with MongoDB 7.0.24 and the workspace test runner (mongodb-memory-server-core 10.4.3). This run did not validate the dependency upgrade in PR #7.
+**Independent verification** — Codex ran the PR's 15 API tests and three additional local checks using a controlled clock and a pause before executing the final MongoDB confirmation query. All 18 passed with MongoDB 7.0.24 and the workspace test runner (mongodb-memory-server-core 10.4.3). A second run used a clean server npm ci with the PR lockfile and mongodb-memory-server-core 12.1.0. The default MongoDB 8.3.16 binary aborted in tcmalloc CPU detection in this Linux workspace before tests could run. With MONGOMS_VERSION=7.0.24, all 18 checks passed again. The override was local to the test process.
 
 - Expiry won first. The late write failed with PAYMENT_EXPIRED and the saved cart was cancelled with no confirmations.
 - The final confirmation passed the time check one millisecond before the deadline. The query ran one millisecond after the deadline before any expiry write. Both confirmations persisted and the host could order.
