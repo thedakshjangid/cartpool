@@ -112,3 +112,18 @@ test("write, checkout and payment tools are not callable", async () => {
     expect(r.isError).toBe(true);
   }
 });
+
+test("stock limit applies across repeated lines of the same pack", async () => {
+  const q = await im.quote(A, [milk(4), milk(4)], rules);
+  expect(q.ok).toBe(false);
+  expect(q.issues).toContainEqual({ packId: "sim-milk-1l", code: "STOCK_LIMIT", maxQty: 4 });
+  expect((await im.quote(A, [milk(2), milk(2)], rules)).ok).toBe(true);
+  expect((await im.quote(A, [milk(4), milk(4, "sim-milk-500")], rules)).ok).toBe(true);
+});
+test("recheck respects a lower combined stock limit across split lines", async () => {
+  const frozen = await im.quote(A, [milk(2), milk(2)], rules);
+  stub.setStock(A, "sim-milk-1l", 3);
+  const checked = await im.recheck(frozen, rules);
+  expect(checked.matches).toBe(false);
+  expect(checked.quote.issues).toContainEqual({ packId: "sim-milk-1l", code: "STOCK_LIMIT", maxQty: 3 });
+});

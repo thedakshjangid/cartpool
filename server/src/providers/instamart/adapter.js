@@ -60,13 +60,17 @@ function createInstamart(transport) {
           found.set(p.productId + ":" + k.packId, { ...k, name: p.name });
     }
     const issues = [];
+    // Keep original lines for rechecks, but apply the stock cap once per pack.
+    const requested = new Map();
     const quoted = lines.map(({ productId, name, packId, qty }) => {
       const k = found.get(productId + ":" + packId);
       if (!k || !k.inStock) {
         issues.push({ packId, code: "OUT_OF_STOCK" });
         return { productId, packId, name, qty, unitPaise: 0, linePaise: 0 };
       }
-      if (qty > k.maxQty)
+      const previous = requested.get(k) ?? 0;
+      requested.set(k, previous + qty);
+      if (previous <= k.maxQty && previous + qty > k.maxQty)
         issues.push({ packId, code: "STOCK_LIMIT", maxQty: k.maxQty });
       return {
         productId,
