@@ -14,7 +14,7 @@ Record genuine sessions only. Do not attribute Claude or Codex changes to Code0.
 
 **Decision:** Retain locked status. Use counts for display because canOrder is host-only. Keep the global locked label for summaries without confirmation counts. Daksh approved a Code0 implementation plan in the extension on a separate local Code0 branch.
 
-**Verification:** Code0 showed task completion but a truncated test result was visible; the exact diff and test outcome were not established. That local branch has not been verified or pushed to GitHub. Codex then took over independently: reproduced the bug with two failing regression tests, implemented the fix and passed 34/34 UI tests plus a real-browser walkthrough with mocks off. Codex commit: [a519d77](https://github.com/thedakshjangid/cartpool/commit/a519d772964ccb366b2668b66b7852e01ac2e0a5). Do not treat that commit as Code0-authored.
+**Verification:** Code0 showed task completion but a truncated test result was visible; the exact diff and test outcome were not established. That local branch has not been verified or pushed to GitHub. Codex then took over independently: reproduced the bug with two failing regression tests, implemented the fix and passed 34/34 UI tests plus a real-browser walkthrough with mocks off. Codex commit: [de8baec](https://github.com/thedakshjangid/cartpool/commit/de8baecf81d8bd410f470ff227643f308f9c6b86). Do not treat that commit as Code0-authored.
 
 **Evidence:** Daksh shared VS Code screenshots of Code0's chat, approved plan and task outcome. Original local transcript/screenshot export still needs to be attached to the assessment evidence.
 
@@ -26,7 +26,7 @@ Record genuine sessions only. Do not attribute Claude or Codex changes to Code0.
 
 **Decision** — Keep the pricing algorithm. Accept the suggestions to check full bills, empty carts, shuffled input and different remainders.
 
-**Verification** — Codex matched the pricing source and tests to PR #7 at c1a9ed4, reran all six Jest pricing tests and independently checked seven additional cases with Node assertions. All passed. These covered the complete empty-host bill, two empty members, the full ₹169 + ₹30 quote including zero remaining, and reordered groups of 6, 7, 8 and 11 shoppers with ₹40 each. The extra checks were run separately and do not increase the committed test count.
+**Verification** — Codex matched the pricing source and tests to PR #7 at f4754cc, reran all six Jest pricing tests and independently checked seven additional cases with Node assertions. All passed. These covered the complete empty-host bill, two empty members, the full ₹169 + ₹30 quote including zero remaining, and reordered groups of 6, 7, 8 and 11 shoppers with ₹40 each. The extra checks were run separately and do not increase the committed test count.
 
 **Evidence** — The project owner supplied a VS Code screenshot of the Code0 review privately. No production code changed.
 

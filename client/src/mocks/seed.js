@@ -1,4 +1,4 @@
-// Mirrors server/src/db.js seed (feature/api 0657b5b) so both modes log in the same way.
+// Mirrors server/src/db.js seed (feature/api 22e47f4) so both modes log in the same way.
 export const MOCK_PASSWORD = 'CartPoolDemo1!';
 
 export const hostels = {

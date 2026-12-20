@@ -19,7 +19,7 @@ export const CANCEL_SHORT = {
   unpaid: 'Not everyone paid in time',
 };
 
-// Uses the optional cancelReason (host | empty | unpaid, feature/api 3aeab81).
+// Uses the optional cancelReason (host | empty | unpaid, feature/api d0e2a91).
 // Older carts without it get neutral wording that does not guess who cancelled.
 export function cancelExplanation(cart) {
   if (cart.cancelReason === 'unpaid') return 'The payment window closed before everyone confirmed, so the simulated order was cancelled. Nobody was charged.';

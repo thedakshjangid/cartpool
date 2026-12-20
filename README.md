@@ -245,7 +245,7 @@ Manual end-to-end checks with two and three browser contexts and mocks off are r
 - **Prompt** — After both shoppers confirmed, why did the banner say everyone had confirmed while the card and badge still showed pending payments? Inspect the frontend and recommend regression tests without editing files.
 - **Code0’s finding** — The banner checked group readiness, the payment notice checked only the current shopper, and the badge used the cart status alone.
 - **Decision** — Keep the cart locked until placement. Derive display readiness from a positive active shopper count and matching confirmation count. Only the host can place an order, so the host’s permission flag cannot determine the guest message.
-- **Verification and outcome** — Codex reproduced two failing regression tests, implemented [a519d77](https://github.com/thedakshjangid/cartpool/commit/a519d772964ccb366b2668b66b7852e01ac2e0a5), and verified 34 UI tests at that revision plus a two-shopper browser walkthrough. Code0 contributed the diagnosis and test plan. The separate local implementation attempt remains unverified.
+- **Verification and outcome** — Codex reproduced two failing regression tests, implemented [de8baec](https://github.com/thedakshjangid/cartpool/commit/de8baecf81d8bd410f470ff227643f308f9c6b86), and verified 34 UI tests at that revision plus a two-shopper browser walkthrough. Code0 contributed the diagnosis and test plan. The separate local implementation attempt remains unverified.
 - **Evidence** — [Session log with the original prompt](docs/code0-log.md). The VS Code screenshots were shared privately.
 
 ### Activity 2 — Reviewing fee allocation
@@ -270,7 +270,7 @@ The project owner set the scope, coordinated the work and ran manual checks. Cod
 
 | Tool | Area | What it did |
 |---|---|---|
-| ChatGPT / Codex | `server/`, root scripts | API, Mongoose models, pricing, lifecycle and concurrency logic, seed data, backend tests ([PR #3](https://github.com/thedakshjangid/cartpool/pull/3)). Also the one-command demo launcher and the integration fix in a519d77, the savings API and the storefront demo refresh |
+| ChatGPT / Codex | `server/`, root scripts | API, Mongoose models, pricing, lifecycle and concurrency logic, seed data, backend tests ([PR #3](https://github.com/thedakshjangid/cartpool/pull/3)). Also the one-command demo launcher and the integration fix in de8baec, the savings API and the storefront demo refresh |
 | Claude Code | `client/` | React UI, API adapter, polling, mocks and UI tests ([PR #2](https://github.com/thedakshjangid/cartpool/pull/2)), the storefront ([PR #10](https://github.com/thedakshjangid/cartpool/pull/10)), the original recording scripts and screenshots ([PR #6](https://github.com/thedakshjangid/cartpool/pull/6)), form error fix ([PR #4](https://github.com/thedakshjangid/cartpool/pull/4)), board confirmation count ([PR #5](https://github.com/thedakshjangid/cartpool/pull/5), which also changed the API with the owner's approval), and a draft of this README |
 | Code0 | Review and diagnosis | See [Code0 usage](#code0-usage) |
 
@@ -280,11 +280,11 @@ Real bugs found during integration and manual testing, all fixed with a regressi
 
 | Bug | Cause | Fix | Verified by |
 |---|---|---|---|
-| Two shoppers confirming at the same moment: the second got a stale-version error and had to click again | Confirm required the cart `version`, which the first confirmation had just bumped | Confirm is bound to the frozen `quoteId`, and the write adds the shopper once atomically ([7e871c2](https://github.com/thedakshjangid/cartpool/commit/7e871c2)) | API test “two people and a double click confirm the same frozen quote once each”; both HTTP 200 in a browser run |
-| After everyone paid, the banner said “Everyone has confirmed” but the payment card said “Waiting for others” and the badge “Awaiting payments” | Three components used different conditions, and `canOrder` is host-only so guests never saw ready | Readiness derived from locked status and `confirmedCount === activeCount` ([a519d77](https://github.com/thedakshjangid/cartpool/commit/a519d77)). Diagnosed first in a Code0 session | Two failing UI tests then passing, browser walkthrough |
+| Two shoppers confirming at the same moment: the second got a stale-version error and had to click again | Confirm required the cart `version`, which the first confirmation had just bumped | Confirm is bound to the frozen `quoteId`, and the write adds the shopper once atomically ([8a9c1ea](https://github.com/thedakshjangid/cartpool/commit/8a9c1ea)) | API test “two people and a double click confirm the same frozen quote once each”; both HTTP 200 in a browser run |
+| After everyone paid, the banner said “Everyone has confirmed” but the payment card said “Waiting for others” and the badge “Awaiting payments” | Three components used different conditions, and `canOrder` is host-only so guests never saw ready | Readiness derived from locked status and `confirmedCount === activeCount` ([de8baec](https://github.com/thedakshjangid/cartpool/commit/de8baec)). Diagnosed first in a Code0 session | Two failing UI tests then passing, browser walkthrough |
 | Board card still said “Awaiting payments” for a fully paid cart | Board summaries had no confirmation count | API summaries include `confirmedCount` (count only, no names) ([PR #5](https://github.com/thedakshjangid/cartpool/pull/5)) | New API test and UI fixture test |
 | Registration showed raw validation text like “Too small: expected string to have >=8 characters” | Client displayed Zod's messages directly | Field-specific plain messages that match the server rules ([PR #4](https://github.com/thedakshjangid/cartpool/pull/4)) | 4 new UI tests and a browser check |
-| Cancelled carts all looked the same, and the board listed my own carts twice | No reason was recorded; board didn't de-duplicate | `cancelReason` of `host`, `empty` or `unpaid` stored and shown ([3aeab81](https://github.com/thedakshjangid/cartpool/commit/3aeab81), [7af6047](https://github.com/thedakshjangid/cartpool/commit/7af6047)) | API tests for each reason, UI flow tests |
+| Cancelled carts all looked the same, and the board listed my own carts twice | No reason was recorded; board didn't de-duplicate | `cancelReason` of `host`, `empty` or `unpaid` stored and shown ([d0e2a91](https://github.com/thedakshjangid/cartpool/commit/d0e2a91), [9a61fe9](https://github.com/thedakshjangid/cartpool/commit/9a61fe9)) | API tests for each reason, UI flow tests |
 
 ## Repository map
 

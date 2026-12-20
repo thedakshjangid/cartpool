@@ -42,7 +42,7 @@ The UI never computes bills. Every amount shown comes from the server cart view 
 
 ## Screenshots
 
-Taken against the real API (feature/api 0657b5b) with mocks off.
+Taken against the real API (feature/api 22e47f4) with mocks off.
 
 | Asha, ₹30 short | Ravi's board (phone) | Ravi's bill (phone) |
 |---|---|---|
