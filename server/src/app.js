@@ -8,6 +8,7 @@ const bcrypt = require("bcryptjs");
 const { z } = require("zod");
 const { Cart, Product, Platform, User, hostel } = require("./db");
 const { check, expiry, transition, view } = require("./cart");
+const { instamartRoutes } = require("./providers/instamart/routes");
 const member = (u) => ({ id: u.id, name: u.name, items: [] });
 const credentials = z.strictObject({
   email: z.string().trim().toLowerCase().email(),
@@ -22,7 +23,7 @@ const registration = credentials.extend({
   hostelCode: z.enum(["A", "B"]),
 });
 const send = (res, data, status = 200) => res.status(status).json({ data });
-function createApp(secret, clock = () => new Date()) {
+function createApp(secret, clock = () => new Date(), providers = {}) {
   const app = express(),
     api = express.Router();
   app.use(helmet(), express.json({ limit: "16kb" }));
@@ -104,6 +105,18 @@ function createApp(secret, clock = () => new Date()) {
   api.get("/products", async (_, res) =>
     send(res, await Product.find({}, "-_id").lean()),
   );
+  // QuickMart stays the default. Instamart routes exist only behind the flag.
+  api.get("/providers", (_, res) =>
+    send(res, {
+      default: "quickmart",
+      available: ["quickmart", ...(providers.instamart ? ["instamart"] : [])],
+      instamart: providers.instamart
+        ? { source: providers.instamart.source, readOnly: true }
+        : null,
+    }),
+  );
+  if (providers.instamart)
+    api.use("/instamart", instamartRoutes(providers.instamart, clock));
   api.post("/carts", async ({ body, user }, res) => {
     const { title, pickup, durationMinutes } = z
       .strictObject({
